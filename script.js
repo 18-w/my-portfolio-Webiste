@@ -1917,7 +1917,7 @@
       var submitButton = form.querySelector('[type="submit"]');
       if (submitButton) submitButton.disabled = true;
       var payload = new FormData(form);
-      payload.set('_subject', 'Portfolio project inquiry');
+      payload.set('subject', 'Portfolio project inquiry');
       fetch(form.action, {
         method: 'POST',
         headers: { 'Accept': 'application/json' },
@@ -1926,7 +1926,7 @@
         if (!response.ok) throw new Error('Request failed');
         return response.json();
       }).then(function (result) {
-        if (result.ok !== true) throw new Error('Submission failed');
+        if (result.success !== true) throw new Error('Submission failed');
         form.reset();
         setFeedback(t('form_sent'), 'success');
       }).catch(function () {
@@ -1988,7 +1988,7 @@
       var payload = new FormData(form);
       payload.set('email', value);
       payload.set('message', 'Contact request from ' + value);
-      payload.set('_subject', 'Portfolio contact request');
+      payload.set('subject', 'Portfolio contact request');
       fetch(form.action, {
         method: 'POST',
         headers: { 'Accept': 'application/json' },
@@ -1999,7 +1999,7 @@
         return res.json();
       })
       .then(function (result) {
-        if (result.ok !== true) throw new Error('Submission failed');
+        if (result.success !== true) throw new Error('Submission failed');
         setFeedback(t('form_sent'), 'success');
         form.reset();
         playUiSound('success');
