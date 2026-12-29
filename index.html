@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Hazem Amro — film production graduate from Amman with hands-on experience in filmmaking, editing, and color grading.">
-  <meta name="theme-color" content="#101012">
+  <meta name="description" content="Hazem Amro — film production graduate in Amman working in editing, color grading and shooting.">
+  <meta name="theme-color" content="#111417">
   <link rel="icon" type="image/png" href="Black Logo.png">
   <title>Hazem Amro | Film Production Graduate</title>
 
@@ -13,6 +13,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&display=swap" rel="stylesheet">
 
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -135,7 +136,7 @@
         <div class="hero__content">
           <p class="eyebrow hero__eyebrow">
             <span class="eyebrow__line" aria-hidden="true"></span>
-            <span class="eyebrow__text" data-i18n="hero_eyebrow">Film production graduate — Amman, Jordan</span>
+            <span class="eyebrow__text" data-i18n="hero_eyebrow">Film production graduate · Amman, Jordan</span>
           </p>
 
           <p class="hero__chapter-mark">
@@ -144,17 +145,17 @@
           </p>
 
           <h1 class="hero__title">
-            <span class="hero__title-line" data-i18n="hero_title_1">Turning moments</span>
-            <span class="hero__title-line hero__title-line--accent" data-i18n="hero_title_2">into feeling.</span>
+            <span class="hero__title-line" data-i18n="hero_title_1">Filmmaker</span>
+            <span class="hero__title-line hero__title-line--accent" data-i18n="hero_title_2">&amp; editor.</span>
           </h1>
 
           <p class="hero__lead">
-            <span data-i18n="hero_lead_1">I'm Hazem Amro, a film production graduate based in Amman. I have modest hands-on experience in filmmaking and editing,</span>
-            <span data-i18n="hero_lead_2">and I keep building on it with every project.</span>
+            <span data-i18n="hero_lead_1">I'm Hazem Amro, a film production graduate in Amman.</span>
+            <span data-i18n="hero_lead_2">I work in editing, shooting and color grading.</span>
           </p>
 
           <div class="hero__actions">
-            <button class="btn btn--primary hero__reel-btn" id="openShowreelBtn"
+            <button class="btn btn--primary hero__reel-btn" id="openShowreelBtn" hidden
               data-video-type="local"
               data-video-src="showreel.mp4"
               data-video-title="Showreel — Hazem Amro"
@@ -162,13 +163,13 @@
               <span data-i18n="hero_watch">Watch Showreel</span>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 5.5L19 12L8 18.5V5.5Z" fill="currentColor"/></svg>
             </button>
-            <a class="btn btn--ghost" href="#works">
-              <span data-i18n="hero_view_projects">View Projects</span>
+            <a class="btn btn--primary" href="https://www.instagram.com/hazemamr.film/" target="_blank" rel="noopener noreferrer">
+              <span data-i18n="hero_view_projects">View work on Instagram</span>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5V19M12 19L6 13M12 19L18 13" stroke="currentColor" stroke-width="1.5"/></svg>
             </a>
           </div>
 
-          <div class="hero__stats">
+          <div class="hero__stats" hidden>
             <div class="stat">
               <span class="stat__num">05</span>
               <span class="stat__label" data-i18n="stat_projects">Projects</span>
@@ -184,7 +185,7 @@
           </div>
         </div>
 
-        <div class="hero__visual">
+        <div class="hero__visual" hidden>
           <div class="hero-frame">
             <div class="hero-frame__media">
               <img
@@ -214,14 +215,14 @@
             <div class="hero-overlap-card">
               <p class="hero-overlap-card__label mono" data-i18n="now_playing">NOW PLAYING</p>
               <p class="hero-overlap-card__title" id="heroChapterTitle">The Showreel</p>
-              <p class="hero-overlap-card__desc" id="heroChapterDesc">A quick look at the mood, rhythm, and stories I like to tell.</p>
+              <p class="hero-overlap-card__desc" id="heroChapterDesc">A selection of my filmmaking and editing work.</p>
             </div>
           </div>
         </div>
       </div>
 
       <!-- Interactive Timecode Chapter Bar -->
-      <div class="container hero__chapters">
+      <div class="container hero__chapters" hidden>
         <div class="chapter-bar" aria-label="Chapter timeline" data-i18n-aria="chapter_timeline">
           <div class="chapter-bar__track" aria-hidden="true">
             <span class="chapter-bar__progress" id="chapterProgress"></span>
@@ -256,7 +257,7 @@
         </div>
       </div>
 
-      <a class="hero__scroll" href="#works" aria-label="Scroll to work section" data-i18n-aria="scroll_to_works">
+      <a class="hero__scroll" hidden href="#works" aria-label="Scroll to work section" data-i18n-aria="scroll_to_works">
         <span class="hero__scroll-line" aria-hidden="true"></span>
         <span class="mono" data-i18n="scroll">SCROLL</span>
       </a>
@@ -265,7 +266,12 @@
     <!-- =========================================
          WORKS / SELECTED PROJECTS (02)
     ========================================== -->
-    <section class="works section section--tinted" id="works" data-chapter="02" aria-labelledby="works-title">
+    <section class="works section section--tinted" id="works" data-chapter="02" aria-labelledby="instagram-work-title">
+      <div class="container instagram-work">
+        <div><p class="eyebrow"><span class="eyebrow__line" aria-hidden="true"></span><span data-i18n="works_eyebrow">Selected Work</span></p><h2 class="section-title" id="instagram-work-title" data-i18n="simple_work_title">Work on Instagram</h2><p class="section-lead" data-i18n="simple_work_desc">Find my edits, color grades and behind-the-scenes posts on Instagram.</p></div>
+        <a class="btn btn--primary" href="https://www.instagram.com/hazemamr.film/" target="_blank" rel="noopener noreferrer"><span data-i18n="simple_work_link">Visit Instagram</span> ↗</a>
+      </div>
+      <div hidden>
       <div class="container">
         <div class="section-heading section-heading--split">
           <div>
@@ -273,9 +279,9 @@
               <span class="eyebrow__line" aria-hidden="true"></span>
               <span class="eyebrow__text"><span class="mono">02 / 05</span> — <span data-i18n="works_eyebrow">Selected Work</span></span>
             </p>
-            <h2 class="section-title" id="works-title"><span data-i18n="works_title_1">Shots that</span> <span class="title-accent" data-i18n="works_title_2">hold their breath.</span></h2>
+            <h2 class="section-title" id="works-title"><span data-i18n="works_title_1">Selected</span> <span class="title-accent" data-i18n="works_title_2">work.</span></h2>
           </div>
-          <p class="section-lead" data-i18n="works_lead">Reels, color grading work, and behind-the-scenes moments from Instagram.</p>
+          <p class="section-lead" data-i18n="works_lead">A selection of color grading, short-form edits and behind-the-scenes material.</p>
         </div>
 
         <div class="works-filter" aria-label="Work filters" data-i18n-aria="work_filters">
@@ -290,6 +296,7 @@
         <div class="works-grid">
           <!-- Work 1: Featured Color Grading -->
           <article class="work-card work-card--featured" data-category="grading">
+            <!-- [Project role / credits] -->
             <button class="work-card__media" type="button" data-cursor="view"
               data-video-type="instagram"
               data-video-src="https://www.instagram.com/reel/DKFr4wJpWK4/embed/"
@@ -324,6 +331,7 @@
 
           <!-- Work 2 -->
           <article class="work-card" data-category="grading">
+            <!-- [Project role / credits] -->
             <button class="work-card__media" type="button" data-cursor="view"
               data-video-type="instagram"
               data-video-src="https://www.instagram.com/reel/DaSzR8SJ6cS/embed/"
@@ -358,6 +366,7 @@
 
           <!-- Work 3 -->
           <article class="work-card" data-category="reels">
+            <!-- [Project role / credits] -->
             <button class="work-card__media" type="button" data-cursor="view"
               data-video-type="instagram"
               data-video-src="https://www.instagram.com/reel/DFLWC93JUcr/embed/"
@@ -392,6 +401,7 @@
 
           <!-- Work 4 -->
           <article class="work-card" data-category="bts">
+            <!-- [Project role / credits] -->
             <button class="work-card__media" type="button" data-cursor="view"
               data-video-type="instagram"
               data-video-src="https://www.instagram.com/p/DYrW0s8jf_a/embed/"
@@ -426,6 +436,7 @@
 
           <!-- Work 5 -->
           <article class="work-card" data-category="bts">
+            <!-- [Project role / credits] -->
             <button class="work-card__media" type="button" data-cursor="view"
               data-video-type="instagram"
               data-video-src="https://www.instagram.com/p/DY5N069Nuif/embed/"
@@ -463,6 +474,7 @@
           <a class="btn btn--ghost" href="https://www.instagram.com/hazemamr.film/" target="_blank" rel="noopener noreferrer"><span data-i18n="more_instagram">More on Instagram</span> ↗</a>
         </div>
       </div>
+    </div>
     </section>
 
     <!-- =========================================
@@ -476,9 +488,9 @@
               <span class="eyebrow__line" aria-hidden="true"></span>
               <span class="eyebrow__text"><span class="mono">03 / 05</span> — <span data-i18n="services_eyebrow">What I Do</span></span>
             </p>
-            <h2 class="section-title" id="services-title"><span data-i18n="services_title_1">A craft built</span><br><span class="title-accent" data-i18n="services_title_2">one frame at a time.</span></h2>
+            <h2 class="section-title" id="services-title"><span data-i18n="services_title_1">Film &amp; post-production</span><br><span class="title-accent" data-i18n="services_title_2">services.</span></h2>
           </div>
-          <p class="section-lead" data-i18n="services_lead">From a simple shoot to the final color pass — clear, honest work.</p>
+          <p class="section-lead" data-i18n="services_lead">From planning a shoot to the final edit and color pass.</p>
         </div>
 
         <div class="services-grid">
@@ -490,7 +502,7 @@
               </span>
             </div>
             <h3 class="service-card__title" data-i18n="svc_1_title">Directing &amp; Shooting</h3>
-            <p class="service-card__desc" data-i18n="svc_1_desc">Turning a simple idea into a clear shot list and a clean setup.</p>
+            <p class="service-card__desc" data-i18n="svc_1_desc">Planning shots and setting up simple lighting to bring an idea to the camera.</p>
             <ul class="service-card__list">
               <li data-i18n="svc_1_li1">Shot lists &amp; planning</li>
               <li data-i18n="svc_1_li2">Basic lighting setups</li>
@@ -506,7 +518,7 @@
               </span>
             </div>
             <h3 class="service-card__title" data-i18n="svc_2_title">Editing &amp; Reels</h3>
-            <p class="service-card__desc" data-i18n="svc_2_desc">Cutting reels and short pieces with a steady rhythm and clean transitions.</p>
+            <p class="service-card__desc" data-i18n="svc_2_desc">Editing short videos and reels with attention to pacing, transitions and captions.</p>
             <ul class="service-card__list">
               <li data-i18n="svc_2_li1">Short-form &amp; reel edits</li>
               <li data-i18n="svc_2_li2">Pacing &amp; transitions</li>
@@ -522,9 +534,9 @@
               </span>
             </div>
             <h3 class="service-card__title" data-i18n="svc_3_title">Color Grading</h3>
-            <p class="service-card__desc" data-i18n="svc_3_desc">Color is where the mood settles — grading in DaVinci Resolve, from cool to warm.</p>
+            <p class="service-card__desc" data-i18n="svc_3_desc">Color correction and grading in DaVinci Resolve to shape contrast and tone.</p>
             <ul class="service-card__list">
-              <li data-i18n="svc_3_li1">Before / after correction</li>
+              <li data-i18n="svc_3_li1">Color correction</li>
               <li data-i18n="svc_3_li2">Mood &amp; look development</li>
               <li data-i18n="svc_3_li3">Web &amp; social delivery</li>
             </ul>
@@ -538,7 +550,7 @@
               </span>
             </div>
             <h3 class="service-card__title" data-i18n="svc_4_title">Sound &amp; Finishing</h3>
-            <p class="service-card__desc" data-i18n="svc_4_desc">Cleaning up sound, syncing music, and exporting the final cut.</p>
+            <p class="service-card__desc" data-i18n="svc_4_desc">Basic sound cleanup, music synchronization and final export.</p>
             <ul class="service-card__list">
               <li data-i18n="svc_4_li1">Music sync</li>
               <li data-i18n="svc_4_li2">Simple sound cleanup</li>
@@ -547,28 +559,28 @@
           </article>
         </div>
 
-        <div class="process">
+        <div class="process" hidden>
           <h3 class="process__heading" data-i18n="process_eyebrow">How I work</h3>
           <ol class="process__list">
             <li class="process__item">
               <span class="process__num mono">01</span>
               <div>
                 <h4 class="process__title" data-i18n="proc_1_t">Understand</h4>
-                <p class="process__desc" data-i18n="proc_1_d">I start by understanding the idea and the feeling before touching the timeline.</p>
+                <p class="process__desc" data-i18n="proc_1_d">I clarify the idea, intended audience and visual direction before planning the edit.</p>
               </div>
             </li>
             <li class="process__item">
               <span class="process__num mono">02</span>
               <div>
                 <h4 class="process__title" data-i18n="proc_2_t">Shoot &amp; cut</h4>
-                <p class="process__desc" data-i18n="proc_2_d">I build the first cut, then adjust the rhythm until it feels right.</p>
+                <p class="process__desc" data-i18n="proc_2_d">I assemble a first cut and refine timing and transitions.</p>
               </div>
             </li>
             <li class="process__item">
               <span class="process__num mono">03</span>
               <div>
                 <h4 class="process__title" data-i18n="proc_3_t">Color &amp; finish</h4>
-                <p class="process__desc" data-i18n="proc_3_d">A simple grade, clean sound, and the final export.</p>
+                <p class="process__desc" data-i18n="proc_3_d">I adjust color and sound, then prepare the final export.</p>
               </div>
             </li>
           </ol>
@@ -579,7 +591,7 @@
     <!-- =========================================
          COLOR GRADING COMPARE
     ========================================== -->
-    <section class="section section--tinted" id="grade" aria-labelledby="grade-title">
+    <section class="section section--tinted" hidden id="grade" aria-labelledby="grade-title">
       <div class="container">
         <div class="grade-compare reveal" id="gradeCompare">
           <div class="grade-compare__head">
@@ -627,7 +639,7 @@
         <div class="about__media">
           <div class="about-frame">
             <div class="about-frame__image-wrap">
-              <img src="ig-bts2.webp" alt="Behind the scenes — Hazem Amro" class="about-frame__image" loading="lazy" width="900" height="1200">
+              <img src="hazem-portrait.jpg" alt="Portrait of Hazem Amro" class="about-frame__image" loading="lazy" width="1000" height="1250">
               <div class="about-frame__overlay" aria-hidden="true"></div>
               <div class="about-frame__stamp mono">
                 <span>AMMAN, JO</span>
@@ -636,7 +648,7 @@
             </div>
             <div class="about-note">
               <span class="about-note__label mono" data-i18n="about_note_label">NOTE TO SELF</span>
-              <p class="about-note__text" data-i18n="about_quote">Keep it honest, keep it simple — and let the frame speak.</p>
+              <p class="about-note__text" data-i18n="about_quote">A clear frame, a considered cut, a consistent tone.</p>
             </div>
           </div>
         </div>
@@ -646,11 +658,11 @@
             <span class="eyebrow__line" aria-hidden="true"></span>
             <span class="eyebrow__text"><span class="mono">04 / 05</span> — <span data-i18n="about_eyebrow">About</span></span>
           </p>
-          <h2 class="section-title" id="about-title"><span data-i18n="about_title_1">A film graduate</span><br><span class="title-accent" data-i18n="about_title_2">with a feeling for frames.</span></h2>
-          <p class="about__lead" data-i18n="about_lead">I am Hazem Amro, a film production graduate from Amman, Jordan. I have modest, hands-on experience in filmmaking and editing, and I keep building on it with every project.</p>
+          <h2 class="section-title" id="about-title"><span data-i18n="about_title_1">About</span><br><span class="title-accent" data-i18n="about_title_2">me</span></h2>
+          <p class="about__lead" data-i18n="about_lead">I'm Hazem Amro, a film production graduate from Amman, Jordan.</p>
           <div class="about__text">
-            <p data-i18n="about_p1">My work moves between shooting, editing, and color grading. I care about the small details: a pause before a cut, a tone that shifts a feeling, a frame that breathes.</p>
-            <p data-i18n="about_p2">I am still growing, but I care about telling honest stories with what I have learned so far.</p>
+            <p data-i18n="about_p1">I work across shooting, editing and color grading, with an interest in pacing and visual tone.</p>
+            <p data-i18n="about_p2"></p>
           </div>
 
           <div class="about__signature">
@@ -681,8 +693,8 @@
             <span class="eyebrow__line" aria-hidden="true"></span>
             <span class="eyebrow__text"><span class="mono">05</span> — <span data-i18n="contact_eyebrow">Contact</span></span>
           </p>
-          <h2 class="section-title" id="contact-title"><span data-i18n="contact_title_1">Let's make something</span><br><span class="title-accent" data-i18n="contact_title_2">worth watching.</span></h2>
-          <p class="section-lead" data-i18n="contact_lead">Have a project, an idea, or a collaboration in mind? Send a message and I'll get back to you soon.</p>
+          <h2 class="section-title" id="contact-title"><span data-i18n="contact_title_1">Discuss</span><br><span class="title-accent" data-i18n="contact_title_2">a project.</span></h2>
+          <p class="section-lead" data-i18n="contact_lead">Share your idea, the work you need and your timeline.</p>
 
           <div class="contact__direct">
             <p class="contact__direct-label" data-i18n="contact_direct">Or reach out directly</p>
@@ -696,7 +708,7 @@
 
           <div class="contact__availability">
             <span class="contact__availability-dot" aria-hidden="true"></span>
-            <span data-i18n="contact_avail">Available for projects &amp; collaborations</span>
+            <span data-i18n="contact_avail">Project inquiries</span>
           </div>
 
           <div class="contact__socials" aria-label="Social links" data-i18n-aria="social_links">
@@ -765,15 +777,15 @@
     <!-- =========================================
          FINALE
     ========================================== -->
-    <section class="finale" aria-labelledby="finale-title">
+    <section class="finale" hidden aria-labelledby="finale-title">
       <div class="container finale__inner">
         <span class="film-end-mark mono" aria-hidden="true">END OF REEL</span>
         <p class="eyebrow finale__eyebrow">
           <span class="eyebrow__line" aria-hidden="true"></span>
           <span class="eyebrow__text" data-i18n="finale_eyebrow">Final Scene</span>
         </p>
-        <h2 class="finale__title" id="finale-title"><span data-i18n="finale_title_1">Every frame</span> <span class="title-accent" data-i18n="finale_title_2">leaves a feeling.</span></h2>
-        <p class="finale__text" data-i18n="finale_text">Thanks for watching. If you have a story in mind, let's bring it to the screen.</p>
+        <h2 class="finale__title" id="finale-title"><span data-i18n="finale_title_1">Thanks for</span> <span class="title-accent" data-i18n="finale_title_2">watching.</span></h2>
+        <p class="finale__text" data-i18n="finale_text">If you have a project in mind, get in touch.</p>
         <div class="finale__actions">
           <a class="btn btn--primary" href="#contact">
             <span data-i18n="finale_cta">Start a project</span>
@@ -833,7 +845,7 @@
       </div>
     </div>
     <div class="container footer__bottom">
-      <p class="footer__note" data-i18n="footer_note">A small portfolio built with care — calm colors, honest work, and room to keep growing.</p>
+      <p class="footer__note" data-i18n="footer_note">Filmmaking, editing and color grading.</p>
       <p class="footer__timecode mono" aria-hidden="true">00:04:02:22</p>
     </div>
   </footer>
@@ -890,3 +902,4 @@
   <script src="script.js"></script>
 </body>
 </html>
+
