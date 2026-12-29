@@ -3491,3 +3491,11 @@ html[lang="ar"] .section-title { letter-spacing: 0; }
 @media (max-width: 420px) {
   .hero__actions .btn { font-size: .85rem; padding-inline: 14px; }
 }
+
+/* Home is chapter 01 in the navigation and opening section. */
+.home-index { color: var(--warm); font-size: .8rem; white-space: nowrap; }
+.hero__eyebrow { gap: 10px; flex-wrap: wrap; }
+@media (min-width: 801px) and (max-width: 1200px) {
+  .main-nav__list { gap: 2px; }
+  .main-nav__link { padding-inline: 7px; }
+}

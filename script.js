@@ -52,6 +52,7 @@
       menu_open: 'Open menu',
       menu_close: 'Close menu',
       nav_aria: 'Primary navigation',
+      nav_home: 'Home',
       nav_work: 'Work',
       nav_services: 'What I do',
       nav_about: 'About',
@@ -256,6 +257,7 @@
       menu_open: 'فتح القائمة',
       menu_close: 'إغلاق القائمة',
       nav_aria: 'التنقل الرئيسي',
+      nav_home: 'الرئيسية',
       nav_work: 'الأعمال',
       nav_services: 'الخدمات',
       nav_about: 'من أنا',
@@ -1914,19 +1916,17 @@
       setFeedback(t('form_sending'), 'success');
       var submitButton = form.querySelector('[type="submit"]');
       if (submitButton) submitButton.disabled = true;
-      var payload = {};
-      new FormData(form).forEach(function (value, key) { payload[key] = value; });
-      payload._replyto = emailInput.value.trim();
-      payload._subject = 'Portfolio project inquiry';
-      fetch('https://formsubmit.co/ajax/hazemamr516@gmail.com', {
+      var payload = new FormData(form);
+      payload.set('_subject', 'Portfolio project inquiry');
+      fetch(form.action, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify(payload)
+        headers: { 'Accept': 'application/json' },
+        body: payload
       }).then(function (response) {
         if (!response.ok) throw new Error('Request failed');
         return response.json();
       }).then(function (result) {
-        if (String(result.success) !== 'true') throw new Error('Submission failed');
+        if (result.ok !== true) throw new Error('Submission failed');
         form.reset();
         setFeedback(t('form_sent'), 'success');
       }).catch(function () {
@@ -1948,7 +1948,6 @@
     var feedback = document.getElementById('quickEmailFeedback');
     var btn = document.getElementById('quickEmailBtn');
     var btnText = btn ? btn.querySelector('.footer-email-btn__text') : null;
-    var ownerEmail = 'hazemamr516@gmail.com';
 
     function setFeedback(message, type) {
       if (!feedback) return;
@@ -1986,29 +1985,21 @@
       if (btnText) btnText.textContent = t('form_sending');
       setFeedback('', '');
 
-      var endpoint = 'https://formsubmit.co/ajax/' + ownerEmail;
-      var payload = {
-        email: value,
-        _replyto: value,
-        _subject: 'حد بعث لك إيميل',
-        message: 'هذا من ايميل: ' + value,
-        _template: 'table',
-        _captcha: 'false'
-      };
-
-      fetch(endpoint, {
+      var payload = new FormData(form);
+      payload.set('email', value);
+      payload.set('message', 'Contact request from ' + value);
+      payload.set('_subject', 'Portfolio contact request');
+      fetch(form.action, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json'
-        },
-        body: JSON.stringify(payload)
+        headers: { 'Accept': 'application/json' },
+        body: payload
       })
       .then(function (res) {
         if (!res.ok) throw new Error('Request failed');
         return res.json();
       })
-      .then(function () {
+      .then(function (result) {
+        if (result.ok !== true) throw new Error('Submission failed');
         setFeedback(t('form_sent'), 'success');
         form.reset();
         playUiSound('success');

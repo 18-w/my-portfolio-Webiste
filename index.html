@@ -93,6 +93,7 @@
 
       <nav class="main-nav" id="mainNav" aria-label="Primary navigation" data-i18n-aria="nav_aria">
         <ul class="main-nav__list">
+          <li><a class="main-nav__link is-active" href="#hero" data-nav-link><span class="nav-num">01</span><span data-i18n="nav_home">Home</span></a></li>
           <li><a class="main-nav__link" href="#works" data-nav-link><span class="nav-num">02</span><span data-i18n="nav_work">Work</span></a></li>
           <li><a class="main-nav__link" href="#services" data-nav-link><span class="nav-num">03</span><span data-i18n="nav_services">Services</span></a></li>
           <li><a class="main-nav__link" href="#about" data-nav-link><span class="nav-num">04</span><span data-i18n="nav_about">About</span></a></li>
@@ -136,6 +137,7 @@
         <div class="hero__content">
           <p class="eyebrow hero__eyebrow">
             <span class="eyebrow__line" aria-hidden="true"></span>
+            <span class="home-index mono">01 / 05</span>
             <span class="eyebrow__text" data-i18n="hero_eyebrow">Film production graduate · Amman, Jordan</span>
           </p>
 
@@ -731,7 +733,7 @@
         </div>
 
         <div class="contact__form-wrap reveal">
-          <form class="contact-form" id="contactForm" novalidate>
+          <form class="contact-form" id="contactForm" action="https://formsubmit.app/f/27j3seg8ev" method="POST" novalidate>
             <div class="form-row">
               <div class="form-field">
                 <label class="form-label" for="name" data-i18n="form_name">Name</label>
@@ -768,7 +770,7 @@
 
             <div class="form-honeypot" aria-hidden="true" tabindex="-1">
               <label for="website">Website</label>
-              <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
+              <input type="text" id="website" name="_gotcha" tabindex="-1" autocomplete="off">
             </div>
 
             <div class="form-footer">
@@ -842,7 +844,7 @@
           <p class="footer__notify-title" data-i18n="notify_title">Stay in touch</p>
           <p class="footer__notify-text" data-i18n="notify_text">Leave your email and I'll get back to you. Once you press send, I'll receive a note in my inbox.</p>
         </div>
-        <form class="footer-email-form" id="quickEmailForm" novalidate>
+        <form class="footer-email-form" id="quickEmailForm" action="https://formsubmit.app/f/27j3seg8ev" method="POST" novalidate>
           <label class="sr-only" for="quickEmail" data-i18n="notify_email_label">Your email</label>
           <div class="footer-email-field">
             <input class="footer-email-input" type="email" id="quickEmail" name="email" placeholder="your@email.com" autocomplete="email" inputmode="email" dir="ltr" required aria-describedby="quickEmailFeedback">
