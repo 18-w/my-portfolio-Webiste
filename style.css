@@ -3499,3 +3499,12 @@ html[lang="ar"] .section-title { letter-spacing: 0; }
   .main-nav__list { gap: 2px; }
   .main-nav__link { padding-inline: 7px; }
 }
+
+/* Keep navigation and reading immediate on smaller touch screens. */
+@media (max-width: 800px), (pointer: coarse) {
+  html { scroll-behavior: auto !important; }
+  .cinema-loader, .cursor-dot, .cursor-ring, .ambient-bg, .reading-progress { display: none !important; }
+  .reveal { opacity: 1 !important; transform: none !important; filter: none !important; transition: none !important; }
+  .site-header { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; background: var(--bg); }
+  .hero__eyebrow, .hero__title-line { animation-duration: 0.01ms !important; animation-delay: 0ms !important; }
+}
