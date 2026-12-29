@@ -26,8 +26,12 @@
     lang: 'en',
     theme: 'dark',
     motion: !prefersReducedMotion.matches,
-    sound: false,
-    audioCtx: null
+    sound: true,
+    audioCtx: null,
+    noiseBuffer: null,
+    lastHoverSound: 0,
+    introSoundPending: false,
+    introSoundPlayed: false
   };
 
   function qs(sel, ctx) { return (ctx || document).querySelector(sel); }
@@ -40,75 +44,182 @@
 
   var I18N = {
     en: {
-      loader_label: 'Loading the experience',
+      loader_label: 'Loading...',
       cursor_view: 'VIEW',
       menu_open: 'Open menu',
       menu_close: 'Close menu',
       nav_aria: 'Primary navigation',
       nav_work: 'Work',
-      nav_services: 'Services',
+      nav_services: 'What I do',
       nav_about: 'About',
       nav_contact: 'Contact',
       nav_cta: 'Start a project',
-      hero_eyebrow: 'Filmmaker & Video Editor — Amman, Jordan',
+      hero_aria: 'Introduction',
+      hero_eyebrow: 'Film production graduate - Amman, Jordan',
       hero_chapter_label: 'Introduction',
       hero_title_1: 'Turning moments',
       hero_title_2: 'into feeling.',
-      hero_lead_1: "I'm Hazem Amro, a filmmaker and video editor based in Amman. I craft films with mood, rhythm, and intention,",
-      hero_lead_2: 'shaping every story from the first frame to the final cut.',
+      hero_lead_1: "I'm Hazem Amro, a film production graduate based in Amman. I have modest hands-on experience in filmmaking and editing,",
+      hero_lead_2: 'and I keep building on it with every project.',
       hero_watch: 'Watch Showreel',
       hero_view_projects: 'View Projects',
       stat_projects: 'Projects',
-      stat_years: 'Years of craft',
-      stat_story: 'Story first',
+      stat_years: 'Film graduate',
+      stat_story: 'Hands-on work',
       hero_play_reel: 'Play Showreel',
       now_playing: 'NOW PLAYING',
-      chapter_1_title: 'The Showreel',
-      chapter_1_desc: 'A quick glimpse of the mood, rhythm, and stories I love to tell.',
+      scroll: 'SCROLL',
+      scroll_to_works: 'Scroll to work section',
+      scroll_down: 'Scroll down',
+      chapter_timeline: 'Chapter timeline',
       chapter_intro: 'Intro',
       chapter_work: 'Work',
       chapter_services: 'Services',
+      chapter_about: 'About',
       chapter_contact: 'Contact',
+      chapter_1_title: 'The Showreel',
+      chapter_1_desc: 'A quick look at the mood, rhythm, and stories I like to tell.',
       chapter_2_title: 'Selected Work',
-      chapter_2_desc: 'A curated selection of films and edits shaped with care.',
+      chapter_2_desc: 'Real reels and color grading work from Instagram.',
       chapter_3_title: 'What I Do',
-      chapter_3_desc: 'From shoot to final cut, crafted with clarity.',
-      chapter_4_title: "Let's Talk",
-      chapter_4_desc: "Have an idea? Let's make it real.",
-      scroll: 'SCROLL',
+      chapter_3_desc: 'Editing, color, and simple shoots — done with care.',
+      chapter_4_title: 'About Hazem',
+      chapter_4_desc: 'A film production graduate with hands-on experience and an eye for feeling.',
+      chapter_5_title: "Let's Talk",
+      chapter_5_desc: 'Have an idea or a project? Send a message anytime.',
       works_eyebrow: 'Selected Work',
       works_title_1: 'Shots that',
       works_title_2: 'hold their breath.',
-      works_lead: 'A selection of documentary, commercial, and music projects. Each piece is built on a distinct mood and a clear story.',
-      filter_all: 'All', filter_doc: 'Documentary', filter_commercial: 'Commercial', filter_music: 'Music', filter_narrative: 'Narrative',
+      works_lead: 'Reels, color grading work, and behind-the-scenes moments from Instagram.',
+      work_filters: 'Work filters',
+      filter_all: 'All',
+      filter_grading: 'Color Grading',
+      filter_reels: 'Reels',
+      filter_bts: 'BTS',
       play: 'Play',
-      services_eyebrow: 'Services',
-      services_title_1: 'A craft shaped',
-      services_title_2: 'by precision.',
-      services_lead: 'From first idea to final delivery. I work with care at every stage so the story lands with meaning.',
-      svc_1_title: 'Directing & Scenario', svc_1_desc: 'Building the idea and turning it into a clear, calm visual vision: treatment, script, shot mood, and a plan for every frame.',
-      svc_2_title: 'Editing', svc_2_desc: 'Editing is where the real story takes shape. I cut for rhythm, emotion, and smooth transitions so the scene feels intentional.',
-      svc_3_title: 'Color Grading', svc_3_desc: 'Color is the visual identity that completes the feeling. Cinematic grading that supports the tone, from cold to warm.',
-      svc_4_title: 'Sound Design', svc_4_desc: 'Cleaning dialogue, music, and sound effects. Sound is half the experience — it brings the scene to life.',
-      footer_tagline: 'Filmmaker & Video Editor — Amman',
-      footer_note: 'Designed with care — calm colors, a cinematic rhythm, and a story in every frame.',
+      tag_grading: 'Color Grading',
+      tag_reel: 'Reel',
+      tag_bts: 'BTS',
+      open_instagram: 'Instagram',
+      work_1_title: 'Before / After Color Grading',
+      work_1_sub: 'Color grading reel — before / after look',
+      work_1_aria: 'Play Before and After Color Grading',
+      work_2_title: 'DaVinci Resolve Grade',
+      work_2_sub: 'Color pass in DaVinci Resolve — mood & contrast',
+      work_2_aria: 'Play DaVinci Resolve grade reel',
+      work_3_title: 'Daily Reminders Reel',
+      work_3_sub: 'Short-form edit — pacing & captions',
+      work_3_aria: 'Play Daily Reminders reel',
+      work_4_title: 'Behind The Scenes',
+      work_4_sub: 'Frames from the set — building the shot',
+      work_4_aria: 'Open Behind The Scenes post',
+      work_5_title: 'Film Journey Frame',
+      work_5_sub: 'A moment from the filmmaking journey',
+      work_5_aria: 'Open film journey post',
+      work_6_title: 'More on Instagram',
+      work_6_sub: 'Follow the journey — reels, grades & film experiments',
+      work_6_aria: 'Play more work',
+      services_eyebrow: 'What I Do',
+      services_title_1: 'A craft built',
+      services_title_2: 'one frame at a time.',
+      services_lead: 'From a simple shoot to the final color pass — clear, honest work.',
+      svc_1_title: 'Directing & Shooting',
+      svc_1_desc: 'Turning a simple idea into a clear shot list and a clean setup.',
+      svc_1_li1: 'Shot lists & planning',
+      svc_1_li2: 'Basic lighting setups',
+      svc_1_li3: 'On-set direction',
+      svc_2_title: 'Editing & Reels',
+      svc_2_desc: 'Cutting reels and short pieces with a steady rhythm and clean transitions.',
+      svc_2_li1: 'Short-form & reel edits',
+      svc_2_li2: 'Pacing & transitions',
+      svc_2_li3: 'Captions & delivery',
+      svc_3_title: 'Color Grading',
+      svc_3_desc: 'Color is where the mood settles — grading in DaVinci Resolve, from cool to warm.',
+      svc_3_li1: 'Before / after correction',
+      svc_3_li2: 'Mood & look development',
+      svc_3_li3: 'Web & social delivery',
+      svc_4_title: 'Sound & Finishing',
+      svc_4_desc: 'Cleaning up sound, syncing music, and exporting the final cut.',
+      svc_4_li1: 'Music sync',
+      svc_4_li2: 'Simple sound cleanup',
+      svc_4_li3: 'Final export',
+      process_eyebrow: 'How I work',
+      proc_1_t: 'Understand',
+      proc_1_d: 'I start by understanding the idea and the feeling before touching the timeline.',
+      proc_2_t: 'Shoot & cut',
+      proc_2_d: 'I build the first cut, then adjust the rhythm until it feels right.',
+      proc_3_t: 'Color & finish',
+      proc_3_d: 'A simple grade, clean sound, and the final export.',
+      grade_eyebrow: 'Color Grading',
+      grade_hover: 'GRADED ON HOVER',
+      grade_title_1: 'The frame,',
+      grade_title_2: 'before & after.',
+      grade_lead: 'Drag to compare a flat shot with a simple color grade.',
+      grade_before: 'LOG / RAW',
+      grade_after: 'GRADED',
+      grade_range: 'Compare before and after color grading',
+      grade_note: 'A little color changes the feeling.',
+      about_eyebrow: 'About',
+      about_title_1: 'A film graduate',
+      about_title_2: 'with a feeling for frames.',
+      about_lead: 'I am Hazem Amro, a film production graduate from Amman, Jordan. I have modest, hands-on experience in filmmaking and editing, and I keep building on it with every project.',
+      about_p1: 'My work moves between shooting, editing, and color grading. I care about the small details: a pause before a cut, a tone that shifts a feeling, a frame that breathes.',
+      about_p2: 'I am still growing, but I care about telling honest stories with what I have learned so far.',
+      about_note_label: 'NOTE TO SELF',
+      about_quote: 'Keep it honest, keep it simple — and let the frame speak.',
+      fact_location_label: 'Location',
+      fact_location_value: 'Amman, Jordan',
+      fact_focus_label: 'Focus',
+      fact_focus_value: 'Editing / Color Grading / Reels',
+      fact_style_label: 'Background',
+      fact_style_value: 'Film production graduate',
+      fact_avail_label: 'Availability',
+      fact_avail_value: 'Available for projects',
+      contact_eyebrow: 'Contact',
+      contact_title_1: "Let's make something",
+      contact_title_2: 'worth watching.',
+      contact_lead: "Have a project, an idea, or a collaboration in mind? Send a message and I'll get back to you soon.",
+      contact_direct: 'Or reach out directly',
+      social_links: 'Social links',
+      youtube_channels_label: 'YouTube Channels',
+      youtube_channel_1: 'YouTube Channel 1 — add link',
+      youtube_channel_2: 'YouTube Channel 2 — add link',
+      contact_avail: 'Available for projects & collaborations',
+      form_name: 'Name',
+      form_name_ph: 'Your name',
+      form_email: 'Email',
+      form_email_ph: 'name@example.com',
+      form_type: 'Project type',
+      form_type_0: 'Choose a type...',
+      form_type_1: 'Directing / Scenario',
+      form_type_2: 'Video editing',
+      form_type_3: 'Color grading',
+      form_type_4: 'Sound design',
+      form_type_5: 'Full project',
+      form_msg: 'About the project',
+      form_msg_ph: 'Tell me about the idea, timeline, and what you need...',
+      form_note: "By sending, I'll reply to your email directly.",
+      form_submit: 'Send message',
+      form_sending: 'Sending...',
+      form_sent: 'Sent.',
+      form_error: 'Something went wrong. Please try again.',
+      email_required: 'Please enter your email first.',
+      email_invalid: 'Please enter a valid email address.',
+      finale_eyebrow: 'Final Scene',
+      finale_title_1: 'Every frame',
+      finale_title_2: 'leaves a feeling.',
+      finale_text: "Thanks for watching. If you have a story in mind, let's bring it to the screen.",
+      finale_cta: 'Start a project',
+      finale_replay: 'Back to opening',
+      footer_tagline: 'Film production graduate - Amman',
+      footer_whatsapp: 'WhatsApp',
+      footer_note: 'A small portfolio built with care — calm colors, honest work, and room to keep growing.',
       notify_title: 'Stay in touch',
       notify_text: "Leave your email and I'll get back to you. Once you press send, I'll receive a note in my inbox.",
       notify_email_label: 'Your email',
       send: 'Send',
       back_to_top: 'Back to top',
       top: 'TOP',
-      finale_eyebrow: 'Final Scene',
-      finale_title_1: 'Every frame',
-      finale_title_2: 'leaves a feeling.',
-      finale_text: "Thanks for watching. If you have a story in mind, let’s bring it to the screen.",
-      finale_cta: 'Start the next scene',
-      finale_replay: 'Back to opening',
-      form_sending: 'Sending...',
-      form_sent: 'Sent.',
-      form_error: 'Something went wrong. Please try again.',
-      email_required: 'Please enter your email first.',
-      email_invalid: 'Please enter a valid email address.',
       theme_day: 'Switch to day mode',
       theme_night: 'Switch to night mode',
       motion_on: 'Enable motion',
@@ -116,131 +227,215 @@
       sound_on: 'Enable sound',
       sound_off: 'Mute sound',
       lang_label: 'AR',
-      scroll_to_works: 'Scroll to work section',
-      chapter_timeline: 'Chapter timeline',
-      hero_aria: 'Introduction',
-      scroll_down: 'Scroll down',
-      process_eyebrow: 'How it comes together',
-      work_filters: 'Work filters',
-      tag_documentary: 'Documentary', tag_commercial: 'Commercial', tag_music: 'Music', tag_narrative: 'Narrative',
-      work_1_title: 'City Pulse', work_1_sub: 'Direction & Editing — Amman',
-      work_2_title: 'Brand Film', work_2_sub: 'Editing & Color Grading',
-      work_3_title: 'Night Drift', work_3_sub: 'Direction & Music Video Edit',
-      work_4_title: 'A Short Distance', work_4_sub: 'Editing & Story Build — Local MP4 file',
-      work_5_title: 'The Space Between', work_5_sub: 'Direction & Brand Film Production',
-      work_6_title: 'Faces of Amman', work_6_sub: 'Cinematography, Editing & Documentary',
-      open_youtube: 'YouTube', open_vimeo: 'Vimeo',
-      works_note: 'A few sample links are used as placeholders. Replace them with your own YouTube/Vimeo links or local files in assets/videos/.',
-      svc_1_li1: 'Treatment & concept development', svc_1_li2: 'Script & scene direction', svc_1_li3: 'Shot list & breakdown',
-      svc_2_li1: 'Narrative and commercial editing', svc_2_li2: 'Rhythm & pacing', svc_2_li3: 'Multi-format delivery',
-      svc_3_li1: 'Primary / secondary correction', svc_3_li2: 'Creative look development', svc_3_li3: 'Rec.709 / web delivery',
-      svc_4_li1: 'Dialogue cleanup & mix', svc_4_li2: 'Sound FX & ambience', svc_4_li3: 'Music sync & final polish',
-      proc_1_t: 'Listen', proc_1_d: 'We understand the idea, the feeling, and the goal before the first frame.',
-      proc_2_t: 'Shape the vision', proc_2_d: 'We build the story, rhythm, and visual direction so the shoot has a clear soul.',
-      proc_3_t: 'Cut the story', proc_3_d: 'Color, sound, and final details come together to deliver a piece that lasts.',
-      about_eyebrow: 'About', about_title_1: 'A quiet eye.', about_title_2: 'A precise cut.', about_lead: 'I am Hazem Amro - a filmmaker and video editor based in Amman, Jordan. I believe a good film does not show everything; it leaves room for the viewer to feel.', about_p1: 'My work moves between directing, editing, color, and sound. I care about small details: a pause before a cut, a tone that shifts a feeling, a frame that breathes.', about_p2: 'Whether it is a documentary, a brand film, or a music video - the goal is one: a real story, told honestly.',
-      about_quote: 'The best cut is the one you do not notice - but you feel.', about_cap1: 'On set - Amman', about_cap2: 'Story before spectacle', about_sig_role: 'Filmmaker / Editor',
-      contact_eyebrow: 'Contact', contact_title_1: 'Let us make something', contact_title_2: 'worth watching.', contact_lead: 'Have a project, an idea, or just a feeling you want to turn into a film? Send a message and I will get back to you soon.', contact_direct: 'Or reach out directly', contact_avail: 'Available for freelance projects & collaborations',
-      form_name: 'Name', form_name_ph: 'Your name', form_email: 'Email', form_email_ph: 'name@example.com', form_type: 'Project type', form_type_0: 'Choose a type...', form_type_1: 'Directing / Scenario', form_type_2: 'Video editing', form_type_3: 'Color grading', form_type_4: 'Sound design', form_type_5: 'Full project', form_msg: 'About the project', form_msg_ph: 'Tell me about the idea, timeline, and what you need...', form_note: 'By sending, I will reply to your email directly.', form_submit: 'Send message',
-      scroll_down: 'Scroll down',
-      process_eyebrow: 'How it comes together'
+      modal_dialog: 'Video player',
+      modal_external: 'Open on Instagram',
+      modal_close: 'Close',
+      modal_hint: 'ESC to close',
+      modal_prev: 'Previous project',
+      modal_next: 'Next project',
+      modal_frame_title: 'Video',
+      modal_bts_label: 'BEHIND THE SCENES / LIGHTING SETUP',
+      modal_bts_link: 'See BTS on Instagram',
+      hold_bts: 'Hold to reveal BTS',
+      hold_bts_hint: 'Hold to reveal BTS',
+      bts_revealed: 'BTS / LIGHTING SETUP'
     },
     ar: {
-      loader_label: '\u0646\u062d\u0645\u0651\u0644 \u0627\u0644\u062a\u062c\u0631\u0628\u0629',
-      cursor_view: '\u0634\u0627\u0647\u062f',
-      menu_open: '\u0641\u062a\u062d \u0627\u0644\u0642\u0627\u0626\u0645\u0629',
-      menu_close: '\u0625\u063a\u0644\u0627\u0642 \u0627\u0644\u0642\u0627\u0626\u0645\u0629',
-      nav_aria: '\u0627\u0644\u062a\u0646\u0642\u0644 \u0627\u0644\u0631\u0626\u064a\u0633\u064a',
-      nav_work: '\u0627\u0644\u0623\u0639\u0645\u0627\u0644',
-      nav_services: '\u0627\u0644\u062e\u062f\u0645\u0627\u062a',
-      nav_about: '\u0645\u0646 \u0623\u0646\u0627',
-      nav_contact: '\u062a\u0648\u0627\u0635\u0644',
-      nav_cta: '\u0627\u0628\u062f\u0623 \u0645\u0634\u0631\u0648\u0639\u064b\u0627',
-      hero_eyebrow: '\u0635\u0627\u0646\u0639 \u0623\u0641\u0644\u0627\u0645 \u0648\u0645\u0648\u0646\u062a\u064a\u0631 \u2014 \u0639\u0645\u0651\u0627\u0646\u060c \u0627\u0644\u0623\u0631\u062f\u0646',
-      hero_chapter_label: '\u0645\u0642\u062f\u0645\u0629',
-      hero_title_1: '\u0623\u062d\u0648\u0651\u0644 \u0627\u0644\u0644\u062d\u0638\u0629',
-      hero_title_2: '\u0625\u0644\u0649 \u0625\u062d\u0633\u0627\u0633.',
-      hero_lead_1: '\u0623\u0646\u0627 \u062d\u0627\u0632\u0645 \u0639\u0645\u0631\u0648\u060c \u0635\u0627\u0646\u0639 \u0623\u0641\u0644\u0627\u0645 \u0648\u0645\u0648\u0646\u062a\u064a\u0631 \u0645\u0646 \u0639\u0645\u0651\u0627\u0646. \u0623\u0635\u0646\u0639 \u0623\u0641\u0644\u0627\u0645\u064b\u0627 \u0628\u0625\u064a\u0642\u0627\u0639 \u0648\u0645\u0632\u0627\u062c \u0648\u0646\u064a\u0629 \u0648\u0627\u0636\u062d\u0629\u060c',
-      hero_lead_2: '\u0648\u0623\u0634\u0643\u0651\u0644 \u0627\u0644\u0642\u0635\u0629 \u0645\u0646 \u0627\u0644\u0644\u0642\u0637\u0629 \u0627\u0644\u0623\u0648\u0644\u0649 \u062d\u062a\u0649 \u0627\u0644\u0642\u0637\u0639 \u0627\u0644\u0646\u0647\u0627\u0626\u064a.',
-      hero_watch: '\u0634\u0627\u0647\u062f \u0627\u0644\u0634\u0648\u0631\u064a\u0644',
-      hero_view_projects: '\u0634\u0627\u0647\u062f \u0627\u0644\u0623\u0639\u0645\u0627\u0644',
-      stat_projects: '\u0645\u0634\u0627\u0631\u064a\u0639',
-      stat_years: '\u0633\u0646\u0648\u0627\u062a \u062e\u0628\u0631\u0629',
-      stat_story: '\u0642\u0635\u0629 \u0623\u0648\u0644\u064b\u0627',
-      hero_play_reel: '\u062a\u0634\u063a\u064a\u0644 \u0627\u0644\u0634\u0648\u0631\u064a\u0644',
-      now_playing: '\u064a\u064f\u0639\u0631\u0636 \u0627\u0644\u0622\u0646',
-      chapter_1_title: '\u0627\u0644\u0634\u0648\u0631\u064a\u0644',
-      chapter_1_desc: '\u0644\u0645\u062d\u0629 \u0633\u0631\u064a\u0639\u0629 \u0639\u0646 \u0627\u0644\u0625\u064a\u0642\u0627\u0639 \u0648\u0627\u0644\u0645\u0632\u0627\u062c \u0648\u0627\u0644\u0642\u0635\u0635 \u0627\u0644\u062a\u064a \u0623\u062d\u0628 \u0633\u0631\u062f\u0647\u0627.',
-      chapter_intro: '\u0627\u0644\u0645\u0642\u062f\u0645\u0629',
-      chapter_work: '\u0627\u0644\u0623\u0639\u0645\u0627\u0644',
-      chapter_services: '\u0627\u0644\u062e\u062f\u0645\u0627\u062a',
-      chapter_contact: '\u062a\u0648\u0627\u0635\u0644',
-      chapter_2_title: '\u0623\u0639\u0645\u0627\u0644 \u0645\u062e\u062a\u0627\u0631\u0629',
-      chapter_2_desc: '\u0645\u062e\u062a\u0627\u0631\u0627\u062a \u0645\u0646 \u0623\u0639\u0645\u0627\u0644 \u0648\u0623\u0641\u0644\u0627\u0645 \u0635\u064f\u0646\u0639\u062a \u0628\u0639\u0646\u0627\u064a\u0629.',
-      chapter_3_title: '\u0645\u0627\u0630\u0627 \u0623\u0642\u062f\u0651\u0645',
-      chapter_3_desc: '\u0645\u0646 \u0627\u0644\u062a\u0635\u0648\u064a\u0631 \u062d\u062a\u0649 \u0627\u0644\u062a\u0633\u0644\u064a\u0645 \u0627\u0644\u0646\u0647\u0627\u0626\u064a\u060c \u0628\u0648\u0636\u0648\u062d \u0648\u062d\u0650\u0631\u0641\u0629.',
-      chapter_4_title: '\u062e\u0644\u0651\u064a\u0646\u0627 \u0646\u062d\u0643\u064a',
-      chapter_4_desc: '\u0639\u0646\u062f\u0643 \u0641\u0643\u0631\u0629\u061f \u062e\u0644\u0651\u064a\u0646\u0627 \u0646\u062d\u0648\u0651\u0644\u0647\u0627 \u0644\u0645\u0634\u0647\u062f \u062d\u0642\u064a\u0642\u064a.',
-      scroll: '\u0645\u0631\u0651\u0631',
-      works_eyebrow: '\u0623\u0639\u0645\u0627\u0644 \u0645\u062e\u062a\u0627\u0631\u0629',
-      works_title_1: '\u0644\u0642\u0637\u0627\u062a',
-      works_title_2: '\u062a\u062a\u0631\u0643 \u0623\u062b\u0631\u064b\u0627.',
-      works_lead: '\u0645\u062e\u062a\u0627\u0631\u0627\u062a \u0645\u0646 \u0645\u0634\u0627\u0631\u064a\u0639 \u0648\u062b\u0627\u0626\u0642\u064a\u0629 \u0648\u062a\u062c\u0627\u0631\u064a\u0629 \u0648\u0645\u0648\u0633\u064a\u0642\u064a\u0629. \u0643\u0644 \u0639\u0645\u0644 \u0645\u0628\u0646\u064a \u0639\u0644\u0649 \u0645\u0632\u0627\u062c \u0648\u0627\u0636\u062d \u0648\u0642\u0635\u0629 \u0645\u062d\u0633\u0648\u0633\u0629.',
-      filter_all: '\u0627\u0644\u0643\u0644', filter_doc: '\u0648\u062b\u0627\u0626\u0642\u064a', filter_commercial: '\u0625\u0639\u0644\u0627\u0646\u064a', filter_music: '\u0645\u0648\u0633\u064a\u0642\u064a', filter_narrative: '\u062f\u0631\u0627\u0645\u064a',
-      play: '\u062a\u0634\u063a\u064a\u0644',
-      services_eyebrow: '\u0627\u0644\u062e\u062f\u0645\u0627\u062a',
-      services_title_1: '\u062d\u0650\u0631\u0641\u0629 \u062a\u064f\u0635\u0646\u0639',
-      services_title_2: '\u0628\u062f\u0642\u0629.',
-      services_lead: '\u0645\u0646 \u0627\u0644\u0641\u0643\u0631\u0629 \u0627\u0644\u0623\u0648\u0644\u0649 \u062d\u062a\u0649 \u0627\u0644\u062a\u0633\u0644\u064a\u0645 \u0627\u0644\u0646\u0647\u0627\u0626\u064a. \u0623\u0639\u0645\u0644 \u0628\u0639\u0646\u0627\u064a\u0629 \u0641\u064a \u0643\u0644 \u0645\u0631\u062d\u0644\u0629 \u0644\u062a\u0635\u0644 \u0627\u0644\u0642\u0635\u0629 \u0628\u0645\u0639\u0646\u0627\u0647\u0627.',
-      svc_1_title: '\u0627\u0644\u0625\u062e\u0631\u0627\u062c \u0648\u0627\u0644\u0633\u064a\u0646\u0627\u0631\u064a\u0648', svc_1_desc: '\u0628\u0646\u0627\u0621 \u0627\u0644\u0641\u0643\u0631\u0629 \u0648\u062a\u062d\u0648\u064a\u0644\u0647\u0627 \u0625\u0644\u0649 \u0631\u0624\u064a\u0629 \u0628\u0635\u0631\u064a\u0629 \u0648\u0627\u0636\u062d\u0629 \u0648\u0647\u0627\u062f\u0626\u0629: \u0645\u0639\u0627\u0644\u062c\u0629\u060c \u0633\u064a\u0646\u0627\u0631\u064a\u0648\u060c \u0625\u062d\u0633\u0627\u0633 \u0627\u0644\u0644\u0642\u0637\u0627\u062a\u060c \u0648\u062e\u0637\u0629 \u0644\u0643\u0644 \u0645\u0634\u0647\u062f.',
-      svc_2_title: '\u0627\u0644\u0645\u0648\u0646\u062a\u0627\u062c', svc_2_desc: '\u0627\u0644\u0645\u0648\u0646\u062a\u0627\u062c \u0647\u0648 \u0627\u0644\u0645\u0643\u0627\u0646 \u0627\u0644\u0630\u064a \u062a\u062a\u0634\u0643\u0644 \u0641\u064a\u0647 \u0627\u0644\u0642\u0635\u0629 \u0641\u0639\u0644\u0627\u064b. \u0623\u0642\u0637\u0639 \u0639\u0644\u0649 \u0627\u0644\u0625\u064a\u0642\u0627\u0639 \u0648\u0627\u0644\u0625\u062d\u0633\u0627\u0633 \u0648\u0627\u0644\u0627\u0646\u062a\u0642\u0627\u0644 \u0627\u0644\u0633\u0644\u0633 \u0644\u064a\u0628\u0642\u0649 \u0627\u0644\u0645\u0634\u0647\u062f \u0645\u0642\u0635\u0648\u062f\u064b\u0627.',
-      svc_3_title: '\u062a\u0635\u062d\u064a\u062d \u0627\u0644\u0623\u0644\u0648\u0627\u0646', svc_3_desc: '\u0627\u0644\u0644\u0648\u0646 \u0647\u0648 \u0627\u0644\u0647\u0648\u064a\u0629 \u0627\u0644\u0628\u0635\u0631\u064a\u0629 \u0627\u0644\u062a\u064a \u062a\u064f\u0643\u0645\u0644 \u0627\u0644\u0625\u062d\u0633\u0627\u0633. \u062a\u062f\u0631\u062c \u0633\u064a\u0646\u0645\u0627\u0626\u064a \u064a\u062f\u0639\u0645 \u0627\u0644\u0646\u0628\u0631\u0629\u060c \u0645\u0646 \u0627\u0644\u0628\u0627\u0631\u062f \u0625\u0644\u0649 \u0627\u0644\u062f\u0627\u0641\u0626.',
-      svc_4_title: '\u062a\u0635\u0645\u064a\u0645 \u0627\u0644\u0635\u0648\u062a', svc_4_desc: '\u062a\u0646\u0638\u064a\u0641 \u0627\u0644\u062d\u0648\u0627\u0631 \u0648\u0627\u0644\u0645\u0648\u0633\u064a\u0642\u0649 \u0648\u0627\u0644\u0645\u0624\u062b\u0631\u0627\u062a. \u0627\u0644\u0635\u0648\u062a \u0646\u0635\u0641 \u0627\u0644\u062a\u062c\u0631\u0628\u0629 \u2014 \u0647\u0648 \u0645\u0627 \u064a\u0645\u0646\u062d \u0627\u0644\u0645\u0634\u0647\u062f \u062d\u064a\u0627\u062a\u0647.',
-      footer_tagline: '\u0635\u0627\u0646\u0639 \u0623\u0641\u0644\u0627\u0645 \u0648\u0645\u0648\u0646\u062a\u064a\u0631 \u2014 \u0639\u0645\u0651\u0627\u0646',
-      footer_note: '\u0635\u064f\u0645\u0651\u0645 \u0628\u0639\u0646\u0627\u064a\u0629 \u2014 \u0623\u0644\u0648\u0627\u0646 \u0647\u0627\u062f\u0626\u0629\u060c \u0625\u064a\u0642\u0627\u0639 \u0633\u064a\u0646\u0645\u0627\u0626\u064a\u060c \u0648\u0642\u0635\u0629 \u0641\u064a \u0643\u0644 \u0644\u0642\u0637\u0629.',
-      notify_title: '\u062e\u0644\u0651\u064a\u0643 \u0639\u0644\u0649 \u062a\u0648\u0627\u0635\u0644',
-      notify_text: '\u0627\u062a\u0631\u0643 \u0628\u0631\u064a\u062f\u0643 \u0647\u0646\u0627\u060c \u0648\u0628\u0645\u062c\u0631\u062f \u0645\u0627 \u062a\u0636\u063a\u0637 \u0625\u0631\u0633\u0627\u0644 \u0631\u062d \u062a\u0648\u0635\u0644\u0643 \u0631\u0633\u0627\u0644\u0629 \u0639\u0644\u0649 \u0628\u0631\u064a\u062f\u064a \u0627\u0644\u0634\u062e\u0635\u064a.',
-      notify_email_label: '\u0628\u0631\u064a\u062f\u0643 \u0627\u0644\u0625\u0644\u0643\u062a\u0631\u0648\u0646\u064a',
-      send: '\u0625\u0631\u0633\u0627\u0644',
-      back_to_top: '\u0623\u0639\u0644\u0649',
-      top: '\u0623\u0639\u0644\u0649',
-      finale_eyebrow: '\u0627\u0644\u0645\u0634\u0647\u062f \u0627\u0644\u0623\u062e\u064a\u0631',
-      finale_title_1: '\u0643\u0644 \u0644\u0642\u0637\u0629',
-      finale_title_2: '\u062a\u062a\u0631\u0643 \u0625\u062d\u0633\u0627\u0633\u064b\u0627.',
-      finale_text: '\u0634\u0643\u0631\u064b\u0627 \u0644\u0644\u0645\u0634\u0627\u0647\u062f\u0629. \u0625\u0630\u0627 \u0639\u0646\u062f\u0643 \u0642\u0635\u0629 \u0641\u064a \u0628\u0627\u0644\u0643\u060c \u062e\u0644\u0651\u064a\u0646\u0627 \u0646\u0637\u0644\u0639\u0647\u0627 \u0644\u0644\u0634\u0627\u0634\u0629.',
-      finale_cta: '\u0627\u0628\u062f\u0623 \u0627\u0644\u0645\u0634\u0647\u062f \u0627\u0644\u062a\u0627\u0644\u064a',
-      finale_replay: '\u0627\u0644\u0639\u0648\u062f\u0629 \u0644\u0644\u0628\u062f\u0627\u064a\u0629',
-      form_sending: '\u062c\u0627\u0631\u064d \u0627\u0644\u0625\u0631\u0633\u0627\u0644...',
-      form_sent: '\u062a\u0645 \u0627\u0644\u0625\u0631\u0633\u0627\u0644.',
-      form_error: '\u062d\u0635\u0644 \u062e\u0637\u0623 \u0623\u062b\u0646\u0627\u0621 \u0627\u0644\u0625\u0631\u0633\u0627\u0644. \u062c\u0631\u0651\u0628 \u0645\u0631\u0629 \u062b\u0627\u0646\u064a\u0629.',
-      email_required: '\u0627\u0643\u062a\u0628 \u0628\u0631\u064a\u062f\u0643 \u0627\u0644\u0625\u0644\u0643\u062a\u0631\u0648\u0646\u064a \u0623\u0648\u0644\u0627\u064b.',
-      email_invalid: '\u062a\u0623\u0643\u062f \u0645\u0646 \u0643\u062a\u0627\u0628\u0629 \u0628\u0631\u064a\u062f \u0625\u0644\u0643\u062a\u0631\u0648\u0646\u064a \u0635\u062d\u064a\u062d.',
-      theme_day: '\u062a\u0641\u0639\u064a\u0644 \u0627\u0644\u0648\u0636\u0639 \u0627\u0644\u0646\u0647\u0627\u0631\u064a',
-      theme_night: '\u062a\u0641\u0639\u064a\u0644 \u0627\u0644\u0648\u0636\u0639 \u0627\u0644\u0644\u064a\u0644\u064a',
-      motion_on: '\u062a\u0641\u0639\u064a\u0644 \u0627\u0644\u062d\u0631\u0643\u0629',
-      motion_off: '\u062a\u0642\u0644\u064a\u0644 \u0627\u0644\u062d\u0631\u0643\u0629',
-      sound_on: '\u062a\u0641\u0639\u064a\u0644 \u0627\u0644\u0635\u0648\u062a',
-      sound_off: '\u0643\u062a\u0645 \u0627\u0644\u0635\u0648\u062a',
+      loader_label: 'جارٍ التحميل...',
+      cursor_view: 'شاهد',
+      menu_open: 'فتح القائمة',
+      menu_close: 'إغلاق القائمة',
+      nav_aria: 'التنقل الرئيسي',
+      nav_work: 'الأعمال',
+      nav_services: 'الخدمات',
+      nav_about: 'من أنا',
+      nav_contact: 'تواصل',
+      nav_cta: 'ابدأ مشروعاً',
+      hero_aria: 'مقدمة',
+      hero_eyebrow: 'خريج صناعة أفلام — عمّان، الأردن',
+      hero_chapter_label: 'مقدمة',
+      hero_title_1: 'أحوّل اللحظة',
+      hero_title_2: 'إلى إحساس.',
+      hero_lead_1: 'أنا حازم عمرو، خريج صناعة أفلام من عمّان. عندي خبرة بسيطة وعملية بالتصوير والمونتاج،',
+      hero_lead_2: 'وكل مشروع ببني عليه أكثر وأطوّر شغلي.',
+      hero_watch: 'شاهد الشوريل',
+      hero_view_projects: 'شاهد الأعمال',
+      stat_projects: 'مشاريع',
+      stat_years: 'خريج أفلام',
+      stat_story: 'شغل عملي',
+      hero_play_reel: 'تشغيل الشوريل',
+      now_playing: 'يُعرض الآن',
+      scroll: 'مرّر',
+      scroll_to_works: 'الانتقال إلى قسم الأعمال',
+      scroll_down: 'مرّر للأسفل',
+      chapter_timeline: 'شريط الفصول',
+      chapter_intro: 'المقدمة',
+      chapter_work: 'الأعمال',
+      chapter_services: 'الخدمات',
+      chapter_about: 'من أنا',
+      chapter_contact: 'تواصل',
+      chapter_1_title: 'الشوريل',
+      chapter_1_desc: 'لمحة سريعة عن المزاج والإيقاع والقصص التي أحب سردها.',
+      chapter_2_title: 'أعمال مختارة',
+      chapter_2_desc: 'ريلز وأعمال تلوين حقيقية من إنستغرام.',
+      chapter_3_title: 'ماذا أقدّم',
+      chapter_3_desc: 'مونتاج وتلوين وتصوير بسيط، بعناية ووضوح.',
+      chapter_4_title: 'عن حازم',
+      chapter_4_desc: 'خريج صناعة أفلام، عندي خبرة بسيطة وعين تحب اللقطة.',
+      chapter_5_title: 'خلّينا نحكي',
+      chapter_5_desc: 'عندك فكرة أو مشروع؟ أرسل رسالة بأي وقت.',
+      works_eyebrow: 'أعمال مختارة',
+      works_title_1: 'لقاط',
+      works_title_2: 'تترك أثراً.',
+      works_lead: 'ريلز وأعمال تلوين ولقطات من خلف الكواليس من إنستغرام.',
+      work_filters: 'تصفية الأعمال',
+      filter_all: 'الكل',
+      filter_grading: 'تلوين الألوان',
+      filter_reels: 'ريلز',
+      filter_bts: 'خلف الكواليس',
+      play: 'تشغيل',
+      tag_grading: 'تلوين الألوان',
+      tag_reel: 'ريل',
+      tag_bts: 'خلف الكواليس',
+      open_instagram: 'إنستغرام',
+      work_1_title: 'تلوين قبل / بعد',
+      work_1_sub: 'ريل تلوين ألوان — قبل وبعد',
+      work_1_aria: 'تشغيل ريل تلوين قبل وبعد',
+      work_2_title: 'تلوين على DaVinci Resolve',
+      work_2_sub: 'لمسة تلوين — مزاج وتباين ونبرة',
+      work_2_aria: 'تشغيل ريل تلوين DaVinci Resolve',
+      work_3_title: 'ريل تذكيرات يومية',
+      work_3_sub: 'مونتاج قصير — إيقاع ونصوص',
+      work_3_aria: 'تشغيل ريل التذكيرات اليومية',
+      work_4_title: 'خلف الكواليس',
+      work_4_sub: 'لقطات من الموقع أثناء بناء المشهد',
+      work_4_aria: 'فتح منشور خلف الكواليس',
+      work_5_title: 'لقطة من رحلة الفيلم',
+      work_5_sub: 'لحظة من رحلة صناعة الأفلام',
+      work_5_aria: 'فتح منشور من رحلة الفيلم',
+      work_6_title: 'المزيد على إنستغرام',
+      work_6_sub: 'تابع الرحلة — ريلز وتلوين وتجارب',
+      work_6_aria: 'تشغيل المزيد من الأعمال',
+      services_eyebrow: 'ماذا أقدّم',
+      services_title_1: 'شغل مبني',
+      services_title_2: 'لقطة بلقطة.',
+      services_lead: 'من تصوير بسيط حتى لمسة التلوين الأخيرة — شغل واضح وصادق.',
+      svc_1_title: 'الإخراج والتصوير',
+      svc_1_desc: 'تحويل فكرة بسيطة إلى قائمة لقطات واضحة وتجهيز نظيف.',
+      svc_1_li1: 'قائمة لقطات وتخطيط',
+      svc_1_li2: 'تجهيزات إضاءة بسيطة',
+      svc_1_li3: 'توجيه في الموقع',
+      svc_2_title: 'المونتاج والريلز',
+      svc_2_desc: 'مونتاج ريلز ومقاطع قصيرة بإيقاع مريح وانتقالات نظيفة.',
+      svc_2_li1: 'مونتاج ريلز ومقاطع قصيرة',
+      svc_2_li2: 'إيقاع وانتقالات',
+      svc_2_li3: 'نصوص وتسليم',
+      svc_3_title: 'تلوين الألوان',
+      svc_3_desc: 'اللون هو ما يثبّت المزاج — تلوين على DaVinci Resolve من البارد إلى الدافئ.',
+      svc_3_li1: 'تصحيح قبل / بعد',
+      svc_3_li2: 'بناء المزاج والمظهر',
+      svc_3_li3: 'تسليم للويب والسوشيال',
+      svc_4_title: 'الصوت واللمسة الأخيرة',
+      svc_4_desc: 'تنظيف الصوت، مزامنة الموسيقى، وتصدير النسخة النهائية.',
+      svc_4_li1: 'مزامنة الموسيقى',
+      svc_4_li2: 'تنظيف بسيط للصوت',
+      svc_4_li3: 'التصدير النهائي',
+      process_eyebrow: 'آلية العمل',
+      proc_1_t: 'أفهم الفكرة',
+      proc_1_d: 'أبدأ بفهم الفكرة والإحساس المطلوب قبل أي قطع أو تلوين.',
+      proc_2_t: 'أصوّر وأقصّ',
+      proc_2_d: 'أبني المونتاج الأول، ثم أضبط الإيقاع لحد ما يصير مريح.',
+      proc_3_t: 'ألوّن وأنهّي',
+      proc_3_d: 'تلوين بسيط، صوت نظيف، والتسليم النهائي.',
+      grade_eyebrow: 'تلوين الألوان',
+      grade_hover: 'التلوين عند التحويم',
+      grade_title_1: 'اللقطة،',
+      grade_title_2: 'قبل وبعد.',
+      grade_lead: 'اسحب للمقارنة بين لقطة خام وتلوين بسيط.',
+      grade_before: 'خام / LOG',
+      grade_after: 'مُلوَّن',
+      grade_range: 'المقارنة بين قبل وبعد تلوين الألوان',
+      grade_note: 'تعديل بسيط باللون يغيّر الإحساس.',
+      about_eyebrow: 'من أنا',
+      about_title_1: 'خريج صناعة أفلام،',
+      about_title_2: 'وعين تحب اللقطة.',
+      about_lead: 'أنا حازم عمرو، خريج صناعة أفلام من عمّان، الأردن. عندي خبرة بسيطة وعملية في التصوير والمونتاج، وكل مشروع ببني عليه أكثر.',
+      about_p1: 'أشتغل بين التصوير والمونتاج وتلوين الألوان. أهتم بالتفاصيل الصغيرة: وقفة قبل القطع، نبرة تغيّر إحساساً، لقطة تتنفس.',
+      about_p2: 'لسه أطوّر نفسي، بس أهتم إني أحكي قصص صادقة بما تعلّمته لحد هلا.',
+      about_note_label: 'ملاحظة لنفسي',
+      about_quote: 'خلّيها صادقة وبسيطة، وخلّي اللقطة تحكي.',
+      fact_location_label: 'المكان',
+      fact_location_value: 'عمّان، الأردن',
+      fact_focus_label: 'الاهتمام',
+      fact_focus_value: 'مونتاج / تلوين الألوان / ريلز',
+      fact_style_label: 'الخلفية',
+      fact_style_value: 'خريج صناعة أفلام',
+      fact_avail_label: 'التوفر',
+      fact_avail_value: 'متاح للمشاريع',
+      contact_eyebrow: 'تواصل',
+      contact_title_1: 'خلّينا نصنع شيئاً',
+      contact_title_2: 'يستحق المشاهدة.',
+      contact_lead: 'عندك مشروع، فكرة، أو تعاون في بالك؟ أرسل رسالة وسأعود إليك قريباً.',
+      contact_direct: 'أو تواصل مباشرة',
+      social_links: 'روابط التواصل',
+      youtube_channels_label: 'قنوات يوتيوب',
+      youtube_channel_1: 'قناة يوتيوب 1 — أضف الرابط',
+      youtube_channel_2: 'قناة يوتيوب 2 — أضف الرابط',
+      contact_avail: 'متاح للمشاريع والتعاون',
+      form_name: 'الاسم',
+      form_name_ph: 'اسمك',
+      form_email: 'البريد الإلكتروني',
+      form_email_ph: 'name@example.com',
+      form_type: 'نوع المشروع',
+      form_type_0: 'اختر نوع المشروع...',
+      form_type_1: 'إخراج / سيناريو',
+      form_type_2: 'مونتاج فيديو',
+      form_type_3: 'تلوين (Color Grading)',
+      form_type_4: 'تصميم صوت',
+      form_type_5: 'مشروع كامل',
+      form_msg: 'عن المشروع',
+      form_msg_ph: 'احكِ لي عن الفكرة، المدّة، والنتيجة التي تريدها...',
+      form_note: 'بالإرسال، سيتم الرد على بريدك مباشرة.',
+      form_submit: 'أرسل الرسالة',
+      form_sending: 'جارٍ الإرسال...',
+      form_sent: 'تم الإرسال.',
+      form_error: 'حصل خطأ أثناء الإرسال. جرّب مرة ثانية.',
+      email_required: 'اكتب بريدك الإلكتروني أولاً.',
+      email_invalid: 'تأكد من كتابة بريد إلكتروني صحيح.',
+      finale_eyebrow: 'المشهد الأخير',
+      finale_title_1: 'كل لقطة',
+      finale_title_2: 'تترك إحساساً.',
+      finale_text: 'شكراً للمشاهدة. إذا عندك قصة في بالك، خلّينا نطلعها للشاشة.',
+      finale_cta: 'ابدأ مشروعاً',
+      finale_replay: 'العودة للبداية',
+      footer_tagline: 'خريج صناعة أفلام — عمّان',
+      footer_whatsapp: 'واتساب',
+      footer_note: 'بورتفوليو صغير بُني بعناية — ألوان هادئة، شغل صادق، ومساحة للنمو.',
+      notify_title: 'خلّيك على تواصل',
+      notify_text: 'اترك بريدك هنا، وبمجرد ما تضغط إرسال رح توصلني رسالة على بريدي الشخصي.',
+      notify_email_label: 'بريدك الإلكتروني',
+      send: 'إرسال',
+      back_to_top: 'أعلى',
+      top: 'أعلى',
+      theme_day: 'تفعيل الوضع النهاري',
+      theme_night: 'تفعيل الوضع الليلي',
+      motion_on: 'تفعيل الحركة',
+      motion_off: 'تقليل الحركة',
+      sound_on: 'تفعيل الصوت',
+      sound_off: 'كتم الصوت',
       lang_label: 'EN',
-      scroll_to_works: '\u0627\u0644\u0627\u0646\u062a\u0642\u0627\u0644 \u0625\u0644\u0649 \u0642\u0633\u0645 \u0627\u0644\u0623\u0639\u0645\u0627\u0644',
-      chapter_timeline: '\u0634\u0631\u064a\u0637 \u0627\u0644\u0641\u0635\u0648\u0644',
-      hero_aria: '\u0627\u0644\u0645\u0642\u062f\u0645\u0629',
-      scroll_down: '\u0645\u0631\u0651\u0631 \u0644\u0644\u0623\u0633\u0641\u0644',
-      process_eyebrow: '\u0643\u064a\u0641 \u062a\u062a\u0634\u0643\u0651\u0644 \u0627\u0644\u062d\u0643\u0627\u064a\u0629',
-      modal_close: '\u0625\u063a\u0644\u0627\u0642', modal_dialog: '\u0645\u0634\u063a\u0644 \u0627\u0644\u0641\u064a\u062f\u064a\u0648', modal_frame_title: '\u0641\u064a\u062f\u064a\u0648', modal_hint: '\u0627\u0636\u063a\u0637 ESC \u0644\u0644\u0625\u063a\u0644\u0627\u0642', modal_prev: '\u0627\u0644\u0645\u0634\u0631\u0648\u0639 \u0627\u0644\u0633\u0627\u0628\u0642', modal_next: '\u0627\u0644\u0645\u0634\u0631\u0648\u0639 \u0627\u0644\u062a\u0627\u0644\u064a',
-      speed_label: '\u0627\u0644\u0633\u0631\u0639\u0629',
-      works_note: '\u0628\u0639\u0636 \u0627\u0644\u0631\u0648\u0627\u0628\u0637 \u0647\u0646\u0627 \u0623\u0645\u062b\u0644\u0629 \u0645\u0624\u0642\u062a\u0629. \u0627\u0633\u062a\u0628\u062f\u0644\u0647\u0627 \u0628\u0631\u0648\u0627\u0628\u0637 YouTube/Vimeo \u0623\u0648 \u0628\u0645\u0644\u0641\u0627\u062a\u0643 \u0627\u0644\u0645\u062d\u0644\u064a\u0629 \u062f\u0627\u062e\u0644 assets/videos/.',
-      svc_1_li1: '\u062a\u0637\u0648\u064a\u0631 \u0627\u0644\u0641\u0643\u0631\u0629 \u0648\u0627\u0644\u0645\u0639\u0627\u0644\u062c\u0629', svc_1_li2: '\u0643\u062a\u0627\u0628\u0629 \u0627\u0644\u0633\u064a\u0646\u0627\u0631\u064a\u0648 \u0648\u062a\u0648\u062c\u064a\u0647 \u0627\u0644\u0645\u0634\u0647\u062f', svc_1_li3: '\u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u0644\u0642\u0637\u0627\u062a \u0648\u0627\u0644\u062a\u0641\u0635\u064a\u0644',
-      svc_2_li1: '\u0645\u0648\u0646\u062a\u0627\u062c \u0633\u0631\u062f\u064a \u0648\u0625\u0639\u0644\u0627\u0646\u064a', svc_2_li2: '\u0625\u064a\u0642\u0627\u0639 \u0648\u062a\u0646\u0641\u0633 \u0628\u0635\u0631\u064a', svc_2_li3: '\u062a\u0633\u0644\u064a\u0645 \u0628\u0635\u064a\u063a \u0645\u062a\u0639\u062f\u062f\u0629',
-      svc_3_li1: '\u062a\u0635\u062d\u064a\u062d \u0623\u0648\u0644\u064a \u0648\u062b\u0627\u0646\u0648\u064a', svc_3_li2: '\u0628\u0646\u0627\u0621 \u0627\u0644\u0644\u0648\u0643 \u0627\u0644\u0628\u0635\u0631\u064a', svc_3_li3: '\u062a\u0633\u0644\u064a\u0645 Rec.709 / \u0644\u0644\u0648\u064a\u0628',
-      svc_4_li1: '\u062a\u0646\u0638\u064a\u0641 \u0648\u0645\u0643\u0633 \u0627\u0644\u062d\u0648\u0627\u0631', svc_4_li2: '\u0645\u0624\u062b\u0631\u0627\u062a \u0635\u0648\u062a\u064a\u0629 \u0648\u0623\u062c\u0648\u0627\u0621', svc_4_li3: '\u0645\u0632\u0627\u0645\u0646\u0629 \u0627\u0644\u0645\u0648\u0633\u064a\u0642\u0649 \u0648\u0627\u0644\u0644\u0645\u0633\u0629 \u0627\u0644\u0646\u0647\u0627\u0626\u064a\u0629',
-      proc_1_t: '\u0646\u0633\u0645\u0639', proc_1_d: '\u0646\u0641\u0647\u0645 \u0627\u0644\u0641\u0643\u0631\u0629 \u0648\u0627\u0644\u0625\u062d\u0633\u0627\u0633 \u0648\u0627\u0644\u0647\u062f\u0641 \u0642\u0628\u0644 \u0623\u0648\u0644 \u0644\u0642\u0637\u0629.',
-      proc_2_t: '\u0646\u0634\u0643\u0644 \u0627\u0644\u0631\u0624\u064a\u0629', proc_2_d: '\u0646\u0628\u0646\u064a \u0627\u0644\u0642\u0635\u0629 \u0648\u0627\u0644\u0625\u064a\u0642\u0627\u0639 \u0648\u0627\u0644\u0627\u062a\u062c\u0627\u0647 \u0627\u0644\u0628\u0635\u0631\u064a \u062d\u062a\u0649 \u064a\u0643\u0648\u0646 \u0644\u0644\u062a\u0635\u0648\u064a\u0631 \u0631\u0648\u062d \u0648\u0627\u0636\u062d\u0629.',
-      proc_3_t: '\u0646\u0642\u0635\u0651 \u0627\u0644\u0642\u0635\u0629', proc_3_d: '\u0627\u0644\u0644\u0648\u0646 \u0648\u0627\u0644\u0635\u0648\u062a \u0648\u0627\u0644\u0644\u0645\u0633\u0627\u062a \u0627\u0644\u0623\u062e\u064a\u0631\u0629 \u062a\u062c\u062a\u0645\u0639 \u0644\u062a\u0633\u0644\u064a\u0645 \u0639\u0645\u0644 \u064a\u0628\u0642\u0649 \u0641\u064a \u0627\u0644\u0630\u0627\u0643\u0631\u0629.',
-      about_eyebrow: '\u0645\u0646 \u0623\u0646\u0627', about_title_1: '\u0639\u064a\u0646 \u0647\u0627\u062f\u0626\u0629.', about_title_2: '\u0648\u0642\u0637\u0639 \u062f\u0642\u064a\u0642.', about_lead: '\u0623\u0646\u0627 \u062d\u0627\u0632\u0645 \u0639\u0645\u0631\u0648 \u2014 \u0635\u0627\u0646\u0639 \u0623\u0641\u0644\u0627\u0645 \u0648\u0645\u0648\u0646\u062a\u064a\u0631 \u0645\u0646 \u0639\u0645\u0651\u0627\u0646\u060c \u0627\u0644\u0623\u0631\u062f\u0646. \u0623\u0624\u0645\u0646 \u0623\u0646 \u0627\u0644\u0641\u064a\u0644\u0645 \u0627\u0644\u062c\u064a\u062f \u0644\u0627 \u064a\u064f\u0638\u0647\u0631 \u0643\u0644 \u0634\u064a\u0621\u060c \u0628\u0644 \u064a\u062a\u0631\u0643 \u0645\u0633\u0627\u062d\u0629 \u0644\u0644\u0645\u0634\u0627\u0647\u062f \u0644\u064a\u0634\u0639\u0631.', about_p1: '\u0623\u0634\u062a\u063a\u0644 \u0628\u064a\u0646 \u0627\u0644\u0625\u062e\u0631\u0627\u062c \u0648\u0627\u0644\u0645\u0648\u0646\u062a\u0627\u062c \u0648\u0627\u0644\u0644\u0648\u0646 \u0648\u0627\u0644\u0635\u0648\u062a. \u0623\u0647\u062a\u0645 \u0628\u0627\u0644\u062a\u0641\u0627\u0635\u064a\u0644 \u0627\u0644\u0635\u063a\u064a\u0631\u0629: \u0648\u0642\u0641\u0629 \u0642\u0628\u0644 \u0627\u0644\u0642\u0637\u0639\u060c \u0646\u0628\u0631\u0629 \u062a\u063a\u064a\u0651\u0631 \u0625\u062d\u0633\u0627\u0633\u060c \u0644\u0642\u0637\u0629 \u062a\u062a\u0646\u0641\u0633.', about_p2: '\u0633\u0648\u0627\u0621 \u0643\u0627\u0646 \u0648\u062b\u0627\u0626\u0642\u064a\u064b\u0627 \u0623\u0648 \u0641\u064a\u0644\u0645 \u0639\u0644\u0627\u0645\u0629 \u062a\u062c\u0627\u0631\u064a\u0629 \u0623\u0648 \u0641\u064a\u062f\u064a\u0648 \u0645\u0648\u0633\u064a\u0642\u064a \u2014 \u0627\u0644\u0647\u062f\u0641 \u0648\u0627\u062d\u062f: \u0642\u0635\u0629 \u062d\u0642\u064a\u0642\u064a\u0629 \u062a\u064f\u062d\u0643\u0649 \u0628\u0635\u062f\u0642.',
-      about_quote: '\u0623\u0641\u0636\u0644 \u0642\u0637\u0639\u0629 \u0645\u0648\u0646\u062a\u0627\u062c \u0647\u064a \u0627\u0644\u062a\u064a \u0644\u0627 \u062a\u0644\u0627\u062d\u0638\u0647\u0627 \u2014 \u0644\u0643\u0646 \u062a\u0634\u0639\u0631 \u0628\u0647\u0627.', about_cap1: '\u0641\u064a \u0627\u0644\u0645\u0648\u0642\u0639 \u2014 \u0639\u0645\u0651\u0627\u0646', about_cap2: '\u0627\u0644\u0642\u0635\u0629 \u0642\u0628\u0644 \u0627\u0644\u0627\u0633\u062a\u0639\u0631\u0627\u0636', about_sig_role: '\u0635\u0627\u0646\u0639 \u0623\u0641\u0644\u0627\u0645 / \u0645\u0648\u0646\u062a\u064a\u0631',
-      contact_eyebrow: '\u062a\u0648\u0627\u0635\u0644', contact_title_1: '\u062e\u0644\u0651\u064a\u0646\u0627 \u0646\u0635\u0646\u0639 \u0634\u064a\u0626\u064b\u0627', contact_title_2: '\u064a\u0633\u062a\u062d\u0642 \u0627\u0644\u0645\u0634\u0627\u0647\u062f\u0629.', contact_lead: '\u0639\u0646\u062f\u0643 \u0645\u0634\u0631\u0648\u0639\u060c \u0641\u0643\u0631\u0629\u060c \u0623\u0648 \u062d\u062a\u0649 \u0625\u062d\u0633\u0627\u0633 \u062a\u0631\u064a\u062f \u062a\u062d\u0648\u0644\u0647 \u0644\u0641\u064a\u0644\u0645\u061f \u0623\u0631\u0633\u0644 \u0631\u0633\u0627\u0644\u0629 \u0648\u0633\u0623\u0639\u0648\u062f \u0625\u0644\u064a\u0643 \u0642\u0631\u064a\u0628\u064b\u0627.', contact_direct: '\u0623\u0648 \u062a\u0648\u0627\u0635\u0644 \u0645\u0628\u0627\u0634\u0631\u0629', contact_avail: '\u0645\u062a\u0627\u062d \u0644\u0645\u0634\u0627\u0631\u064a\u0639 \u0627\u0644\u0641\u0631\u064a\u0644\u0627\u0646\u0633 \u0648\u0627\u0644\u062a\u0639\u0627\u0648\u0646',
-      form_name: '\u0627\u0644\u0627\u0633\u0645', form_name_ph: '\u0627\u0633\u0645\u0643', form_email: '\u0627\u0644\u0628\u0631\u064a\u062f \u0627\u0644\u0625\u0644\u0643\u062a\u0631\u0648\u0646\u064a', form_email_ph: 'name@example.com', form_type: '\u0646\u0648\u0639 \u0627\u0644\u0645\u0634\u0631\u0648\u0639', form_type_0: '\u0627\u062e\u062a\u0631 \u0646\u0648\u0639 \u0627\u0644\u0645\u0634\u0631\u0648\u0639...', form_type_1: '\u0625\u062e\u0631\u0627\u062c / \u0633\u064a\u0646\u0627\u0631\u064a\u0648', form_type_2: '\u0645\u0648\u0646\u062a\u0627\u062c \u0641\u064a\u062f\u064a\u0648', form_type_3: '\u062a\u0644\u0648\u064a\u0646 (Color Grading)', form_type_4: '\u062a\u0635\u0645\u064a\u0645 \u0635\u0648\u062a', form_type_5: '\u0645\u0634\u0631\u0648\u0639 \u0643\u0627\u0645\u0644', form_msg: '\u0639\u0646 \u0627\u0644\u0645\u0634\u0631\u0648\u0639', form_msg_ph: '\u0627\u062d\u0643\u0650 \u0644\u064a \u0639\u0646 \u0627\u0644\u0641\u0643\u0631\u0629\u060c \u0627\u0644\u0645\u062f\u0629\u060c \u0648\u0627\u0644\u0646\u062a\u064a\u062c\u0629 \u0627\u0644\u062a\u064a \u062a\u0631\u064a\u062f\u0647\u0627...', form_note: '\u0628\u0627\u0644\u0625\u0631\u0633\u0627\u0644\u060c \u0633\u064a\u062a\u0645 \u0627\u0644\u0631\u062f \u0639\u0644\u0649 \u0628\u0631\u064a\u062f\u0643 \u0645\u0628\u0627\u0634\u0631\u0629.', form_submit: '\u0623\u0631\u0633\u0644 \u0627\u0644\u0631\u0633\u0627\u0644\u0629'
+      modal_dialog: 'مشغّل الفيديو',
+      modal_external: 'افتح على إنستغرام',
+      modal_close: 'إغلاق',
+      modal_hint: 'اضغط ESC للإغلاق',
+      modal_prev: 'المشروع السابق',
+      modal_next: 'المشروع التالي',
+      modal_frame_title: 'فيديو',
+      modal_bts_label: 'ما وراء الكواليس / مخطط الإضاءة',
+      modal_bts_link: 'شاهد الكواليس على إنستغرام',
+      hold_bts: 'اضغط مطولاً لرؤية الكواليس',
+      hold_bts_hint: 'اضغط مطولاً لرؤية الكواليس',
+      bts_revealed: 'الكواليس / تجهيز الإضاءة'
     }
   };
   function t(key) {
@@ -277,11 +472,11 @@
 
     // update html title/description
     if (isAr) {
-      document.title = 'حازم عمرو | صانع أفلام ومونتير';
+      document.title = 'حازم عمرو | خريج صناعة أفلام';
       var meta = qs('meta[name="description"]');
       if (meta) meta.setAttribute('content', 'حازم عمرو — صانع أفلام ومونتير من عمّان. إخراج، مونتاج، تلوين، وتصميم صوت برؤية سينمائية هادئة.');
     } else {
-      document.title = 'Hazem Amro | Filmmaker & Video Editor';
+      document.title = 'Hazem Amro | Film Production Graduate';
       var meta2 = qs('meta[name="description"]');
       if (meta2) meta2.setAttribute('content', 'Hazem Amro — Filmmaker and video editor based in Amman. Directing, editing, color, and sound with a calm cinematic eye.');
     }
@@ -342,7 +537,7 @@
     APP.theme = theme === 'light' ? 'light' : 'dark';
     document.documentElement.setAttribute('data-theme', APP.theme);
     var meta = qs('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', APP.theme === 'light' ? '#EDF4F6' : '#07121B');
+    if (meta) meta.setAttribute('content', APP.theme === 'light' ? '#EDEDEA' : '#101012');
     refreshToggleLabels();
     try { localStorage.setItem('site-theme', APP.theme); } catch (e) {}
   }
@@ -358,81 +553,138 @@
     if (APP.audioCtx) return APP.audioCtx;
     var Ctx = window.AudioContext || window.webkitAudioContext;
     if (!Ctx) return null;
-    APP.audioCtx = new Ctx();
+    try { APP.audioCtx = new Ctx(); } catch (e) { return null; }
     return APP.audioCtx;
   }
 
+  function getNoiseBuffer(ctx) {
+    if (APP.noiseBuffer && APP.noiseBuffer.sampleRate === ctx.sampleRate) return APP.noiseBuffer;
+    var len = Math.floor(ctx.sampleRate * 0.8);
+    var buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    var data = buf.getChannelData(0);
+    for (var i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * 0.45;
+    APP.noiseBuffer = buf;
+    return buf;
+  }
+
+  /* Professional cinematic UI sound design (WebAudio, no external files).
+     Palette: soft film-gate clicks, airy hovers, deep modal whooshes,
+     camera-shutter BTS reveal, toggle ticks, success chime, and a
+     premium page-load intro swell. Subtle, warm, never noisy. */
   function playUiSound(type) {
     if (!APP.sound) return;
     var ctx = ensureAudio();
     if (!ctx) return;
-    if (ctx.state === 'suspended') { ctx.resume().catch(function(){}); }
+    if (ctx.state === 'suspended') { ctx.resume().catch(function () {}); }
     try {
-      var now = ctx.currentTime;
+      var now = ctx.currentTime + 0.004;
       var master = ctx.createGain();
-      master.connect(ctx.destination);
-      master.gain.setValueAtTime(0.0001, now);
+      master.gain.setValueAtTime(0.85, now);
+      // Gentle master tone-shaping: warm low-pass + a touch of room tail
+      var lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.setValueAtTime(4200, now);
+      lp.Q.setValueAtTime(0.5, now);
+      var delay = ctx.createDelay(0.25);
+      delay.delayTime.setValueAtTime(0.11, now);
+      var fb = ctx.createGain();
+      fb.gain.setValueAtTime(0.10, now); // short cinematic tail
+      var wet = ctx.createGain();
+      wet.gain.setValueAtTime(0.18, now);
+      master.connect(lp);
+      lp.connect(ctx.destination);
+      lp.connect(delay);
+      delay.connect(fb);
+      fb.connect(delay);
+      delay.connect(wet);
+      wet.connect(ctx.destination);
 
-      function tone(freq, endFreq, dur, vol, wave, when, detune) {
+      function tone(freq, endFreq, dur, vol, wave, when, attack) {
+        when = when || now;
+        attack = attack || Math.min(0.02, dur * 0.18);
         var osc = ctx.createOscillator();
         var g = ctx.createGain();
         osc.type = wave || 'sine';
-        osc.frequency.setValueAtTime(freq, when);
-        if (endFreq && endFreq !== freq) osc.frequency.exponentialRampToValueAtTime(Math.max(40,endFreq), when + dur);
-        if (detune) osc.detune.setValueAtTime(detune, when);
+        osc.frequency.setValueAtTime(Math.max(30, freq), when);
+        if (endFreq && endFreq !== freq) {
+          osc.frequency.exponentialRampToValueAtTime(Math.max(30, endFreq), when + dur);
+        }
         g.gain.setValueAtTime(0.0001, when);
-        g.gain.exponentialRampToValueAtTime(vol, when + 0.012);
+        g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol), when + attack);
         g.gain.exponentialRampToValueAtTime(0.0001, when + dur);
         osc.connect(g); g.connect(master);
-        osc.start(when); osc.stop(when + dur + 0.02);
+        osc.start(when); osc.stop(when + dur + 0.03);
+      }
+
+      function air(dur, vol, f1, f2, q, when, typeF) {
+        when = when || now;
+        var src = ctx.createBufferSource();
+        src.buffer = getNoiseBuffer(ctx);
+        var flt = ctx.createBiquadFilter();
+        flt.type = typeF || 'bandpass';
+        flt.Q.setValueAtTime(q || 0.8, when);
+        flt.frequency.setValueAtTime(f1, when);
+        flt.frequency.exponentialRampToValueAtTime(Math.max(60, f2), when + dur);
+        var g = ctx.createGain();
+        g.gain.setValueAtTime(0.0001, when);
+        g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol), when + Math.min(0.04, dur * 0.2));
+        g.gain.exponentialRampToValueAtTime(0.0001, when + dur);
+        src.connect(flt); flt.connect(g); g.connect(master);
+        src.start(when); src.stop(when + dur + 0.02);
       }
 
       if (type === 'click') {
-        // cinematic soft click / tick
-        master.gain.setValueAtTime(1, now);
-        tone(1200, 420, 0.045, 0.035, 'triangle', now, 0);
-        tone(220, 90, 0.09, 0.05, 'sine', now, 0);
+        // Premium film-UI click: soft transient + warm body + tiny air
+        air(0.028, 0.014, 2200, 700, 1.1, now, 'bandpass');
+        tone(220, 130, 0.10, 0.034, 'sine', now);
+        tone(880, 520, 0.035, 0.008, 'triangle', now, 0.004);
+        tone(55, 45, 0.08, 0.018, 'sine', now, 0.006);
       } else if (type === 'hover') {
-        master.gain.setValueAtTime(1, now);
-        tone(520, 760, 0.05, 0.012, 'sine', now, 0);
+        // Barely-there airy tick
+        air(0.02, 0.004, 2600, 1600, 1.4, now, 'bandpass');
+        tone(1046.5, 1318.5, 0.035, 0.003, 'sine', now, 0.005);
       } else if (type === 'open') {
-        master.gain.setValueAtTime(1, now);
-        tone(180, 320, 0.18, 0.03, 'sine', now, 0);
-        tone(420, 640, 0.12, 0.012, 'triangle', now + 0.02, 0);
+        // Modal open: cinematic whoosh up + deep bloom
+        air(0.42, 0.016, 320, 2400, 0.7, now, 'bandpass');
+        air(0.18, 0.008, 1800, 4200, 0.9, now + 0.02, 'highpass');
+        tone(73.42, 146.83, 0.55, 0.038, 'sine', now);
+        tone(146.83, 293.66, 0.40, 0.014, 'triangle', now + 0.03);
+        tone(587.33, 880, 0.18, 0.004, 'sine', now + 0.08, 0.03);
       } else if (type === 'close') {
-        master.gain.setValueAtTime(1, now);
-        tone(320, 140, 0.12, 0.02, 'sine', now, 0);
+        // Modal close: soft downward whoosh
+        air(0.26, 0.012, 1800, 260, 0.8, now, 'bandpass');
+        tone(196, 82.41, 0.28, 0.024, 'sine', now);
+        tone(392, 196, 0.16, 0.006, 'triangle', now, 0.006);
+      } else if (type === 'bts') {
+        // Camera shutter / reveal: crisp transient + warm reveal chord
+        air(0.06, 0.024, 2400, 600, 1.2, now, 'bandpass');
+        air(0.18, 0.010, 900, 2200, 0.7, now + 0.03, 'bandpass');
+        tone(55, 45, 0.12, 0.030, 'sine', now, 0.003);
+        tone(220, 174.61, 0.30, 0.022, 'sine', now + 0.02);
+        tone(329.63, 261.63, 0.34, 0.010, 'triangle', now + 0.06);
+        tone(523.25, 659.25, 0.22, 0.005, 'sine', now + 0.10, 0.04);
+      } else if (type === 'toggle') {
+        // Soft switch
+        air(0.03, 0.008, 1800, 900, 1.0, now, 'bandpass');
+        tone(330, 220, 0.09, 0.020, 'sine', now);
+        tone(660, 440, 0.04, 0.005, 'triangle', now, 0.003);
+      } else if (type === 'success') {
+        // Warm confirmation chime
+        tone(392, 392, 0.18, 0.016, 'sine', now, 0.01);
+        tone(587.33, 587.33, 0.22, 0.012, 'sine', now + 0.06, 0.01);
+        tone(783.99, 783.99, 0.26, 0.008, 'sine', now + 0.12, 0.02);
+        air(0.12, 0.004, 1200, 2600, 0.8, now + 0.05, 'bandpass');
       } else if (type === 'intro') {
-        // cinematic intro swell (page load reveal)
-        master.gain.setValueAtTime(0.0001, now);
-        master.gain.exponentialRampToValueAtTime(0.9, now + 0.08);
-        master.gain.exponentialRampToValueAtTime(0.0001, now + 1.1);
-        var osc1 = ctx.createOscillator();
-        var osc2 = ctx.createOscillator();
-        var g1 = ctx.createGain(); var g2 = ctx.createGain();
-        var filter = ctx.createBiquadFilter();
-        filter.type = 'lowpass';
-        filter.frequency.setValueAtTime(420, now);
-        filter.frequency.exponentialRampToValueAtTime(2200, now + 0.35);
-        filter.frequency.exponentialRampToValueAtTime(500, now + 1.0);
-        osc1.type = 'sine'; osc2.type = 'triangle';
-        osc1.frequency.setValueAtTime(110, now);
-        osc1.frequency.exponentialRampToValueAtTime(164.81, now + 0.9); // subtle rise
-        osc2.frequency.setValueAtTime(220, now);
-        osc2.frequency.exponentialRampToValueAtTime(329.63, now + 0.9);
-        g1.gain.setValueAtTime(0.0001, now);
-        g1.gain.exponentialRampToValueAtTime(0.07, now + 0.12);
-        g1.gain.exponentialRampToValueAtTime(0.0001, now + 1.05);
-        g2.gain.setValueAtTime(0.0001, now);
-        g2.gain.exponentialRampToValueAtTime(0.018, now + 0.16);
-        g2.gain.exponentialRampToValueAtTime(0.0001, now + 0.8);
-        osc1.connect(g1); osc2.connect(g2);
-        g1.connect(filter); g2.connect(filter); filter.connect(master);
-        osc1.start(now); osc2.start(now + 0.02);
-        osc1.stop(now + 1.1); osc2.stop(now + 1.1);
+        // Page-load cinematic intro: deep sub bloom + airy rise + warm chord
+        air(1.20, 0.010, 220, 1600, 0.55, now, 'bandpass');
+        air(0.60, 0.006, 1800, 4200, 0.7, now + 0.12, 'highpass');
+        tone(55, 82.41, 1.40, 0.048, 'sine', now, 0.08);       // sub bloom
+        tone(110, 164.81, 1.10, 0.018, 'sine', now + 0.04, 0.08);
+        tone(164.81, 246.94, 0.90, 0.010, 'triangle', now + 0.08, 0.06);
+        tone(329.63, 392, 0.70, 0.005, 'sine', now + 0.22, 0.08); // gentle lift
+        tone(659.25, 783.99, 0.35, 0.003, 'sine', now + 0.35, 0.05);
       } else {
-        master.gain.setValueAtTime(1, now);
-        tone(300, 520, 0.07, 0.015, 'triangle', now, 0);
+        tone(293.66, 392, 0.08, 0.010, 'triangle', now);
       }
     } catch (e) {}
   }
@@ -451,7 +703,7 @@
     var defaultLang = browserLang.indexOf('ar') === 0 ? 'ar' : 'en';
     applyTheme(savedTheme || 'dark');
     applyMotion(savedMotion ? savedMotion === 'on' : !prefersReducedMotion.matches);
-    APP.sound = savedSound === 'on';
+    APP.sound = savedSound !== 'off';
     refreshToggleLabels();
     applyLanguage(savedLang || defaultLang);
 
@@ -463,22 +715,22 @@
     if (langBtn) langBtn.addEventListener('click', function () {
       applyLanguage(APP.lang === 'ar' ? 'en' : 'ar');
       try { localStorage.setItem('site-lang', APP.lang); } catch (e) {}
-      playUiSound('click');
+      playUiSound('toggle');
     });
     if (themeBtn) themeBtn.addEventListener('click', function () {
       applyTheme(APP.theme === 'dark' ? 'light' : 'dark');
-      playUiSound('click');
+      playUiSound('toggle');
     });
     if (motionBtn) motionBtn.addEventListener('click', function () {
       applyMotion(!APP.motion);
       try { document.dispatchEvent(new CustomEvent('site:motionchange')); } catch(e) {}
-      playUiSound('click');
+      playUiSound('toggle');
     });
     if (soundBtn) soundBtn.addEventListener('click', function () {
       APP.sound = !APP.sound;
       refreshToggleLabels();
       try { localStorage.setItem('site-sound', APP.sound ? 'on' : 'off'); } catch (e) {}
-      if (APP.sound) playUiSound('click');
+      if (APP.sound) playUiSound('toggle');
     });
 
     // UI sound on key interactive elements
@@ -488,6 +740,26 @@
       if (el.id === 'soundToggle') return;
       playUiSound('click');
     }, true);
+
+    // Subtle cinematic hover tick (throttled so it never becomes noisy)
+    document.addEventListener('mouseover', function (e) {
+      var el = e.target.closest('a, button, .filter-btn, .chapter-item');
+      if (!el || el.id === 'soundToggle') return;
+      var now = Date.now();
+      if (now - APP.lastHoverSound < 160) return;
+      APP.lastHoverSound = now;
+      playUiSound('hover');
+    }, true);
+
+    // Browsers block autoplay: play the page-load swell on the first gesture.
+    function playPendingIntro() {
+      if (!APP.sound || !APP.introSoundPending || APP.introSoundPlayed) return;
+      APP.introSoundPlayed = true;
+      APP.introSoundPending = false;
+      playUiSound('intro');
+    }
+    document.addEventListener('pointerdown', playPendingIntro, { once: true, passive: true });
+    document.addEventListener('keydown', playPendingIntro, { once: true });
   }
 
   /* =========================================
@@ -514,8 +786,6 @@
         } else {
           APP.introSoundPending = true;
         }
-      } else {
-        APP.introSoundPending = true;
       }
     } catch (e) {}
 
@@ -1024,8 +1294,6 @@
   }
 
   /* =========================================
-   /* =========================================
-  /* =========================================
    * 6b. COLOR GRADING BEFORE/AFTER SLIDER
    * ========================================= */
   function initCompareSlider() {
@@ -1033,7 +1301,14 @@
     var before = document.getElementById('compareBefore');
     var handle = document.getElementById('compareHandle');
     var value = document.getElementById('compareValue');
+    var container = document.getElementById('compareSlider');
     if (!range || !before || !handle) return;
+
+    function syncImageWidth() {
+      var img = before.querySelector('img');
+      var media = container ? container.querySelector('.compare__media') : null;
+      if (img && media) img.style.width = media.offsetWidth + 'px';
+    }
 
     function setPos(pct) {
       pct = Math.min(100, Math.max(0, Number(pct) || 0));
@@ -1041,11 +1316,14 @@
       handle.style.left = pct + '%';
       if (value) value.textContent = Math.round(pct) + '%';
     }
+    syncImageWidth();
     setPos(range.value || 50);
     range.addEventListener('input', function () { setPos(range.value); });
     range.addEventListener('change', function () { setPos(range.value); });
+    window.addEventListener('resize', function () { syncImageWidth(); setPos(range.value || 50); }, { passive: true });
   }
 
+  /* =========================================
    * 7. VIDEO MODAL (local mp4 / YouTube / Vimeo / external)
    * ========================================= */
   function initVideoModal() {
@@ -1055,11 +1333,63 @@
     var closeBtn = document.getElementById('videoModalClose');
     var backdrop = document.getElementById('videoModalBackdrop');
     var externalLink = document.getElementById('videoModalExternal');
+    var frameEl = document.getElementById('videoModalFrame');
+    var btsLayer = document.getElementById('videoModalBts');
+    var btsImg = document.getElementById('videoModalBtsImg');
+    var btsLink = document.getElementById('videoModalBtsLink');
+    var btsBtn = document.getElementById('modalBtsBtn');
+    var btsProgress = document.getElementById('modalBtsProgress');
+    var btsLabel = qs('.video-modal__bts-caption .mono', modal);
     var triggers = qsa('[data-video-src]');
 
     if (!modal || !player || !closeBtn) return;
 
     var lastTrigger = null;
+    var HOLD_MS = 650;
+    var holdStart = 0;
+    var holdRaf = 0;
+    var holdRevealed = false;
+
+    function setBtsRevealed(on) {
+      if (holdRevealed === on) return;
+      holdRevealed = on;
+      if (frameEl) frameEl.classList.toggle('is-bts', on);
+      if (btsLayer) btsLayer.setAttribute('aria-hidden', on ? 'false' : 'true');
+      if (btsBtn) btsBtn.classList.toggle('is-active', on);
+      if (btsLabel) btsLabel.textContent = t(on ? 'bts_revealed' : 'modal_bts_label');
+      if (on) { try { playUiSound('bts'); } catch (e) {} }
+    }
+
+    function cancelHold() {
+      if (holdRaf) { cancelAnimationFrame(holdRaf); holdRaf = 0; }
+      holdStart = 0;
+      modal.classList.remove('is-holding-bts');
+      setBtsRevealed(false);
+      if (btsProgress) btsProgress.style.width = '0%';
+    }
+
+    function startHold(e) {
+      if (!modal.classList.contains('is-open')) return;
+      if (e && e.button !== undefined && e.button !== 0) return;
+      if (e && e.target && e.target.closest && e.target.closest('a')) return;
+      if (holdStart) return;
+      holdStart = performance.now();
+      modal.classList.add('is-holding-bts');
+      function tick(now) {
+        if (!holdStart) return;
+        var p = clamp((now - holdStart) / HOLD_MS, 0, 1);
+        if (btsProgress) btsProgress.style.width = (p * 100).toFixed(1) + '%';
+        if (p >= 1) {
+          holdStart = 0;
+          holdRaf = 0;
+          modal.classList.remove('is-holding-bts');
+          setBtsRevealed(true);
+          return;
+        }
+        holdRaf = requestAnimationFrame(tick);
+      }
+      holdRaf = requestAnimationFrame(tick);
+    }
 
     function normalizeLocalSrc(src) {
       var value = (src || '').trim();
@@ -1161,8 +1491,18 @@
       var title = config.title || ((APP && APP.lang==='ar') ? 'مشغل الفيديو' : 'Video player');
       var poster = config.poster || '';
 
+      cancelHold();
       lastTrigger = config.trigger || document.activeElement;
       player.innerHTML = '';
+
+      // Behind-the-scenes / lighting setup reveal
+      if (btsImg) {
+        var btsSrc = config.btsSrc || 'assets/ig/ig-bts1.webp';
+        btsImg.setAttribute('src', btsSrc);
+        btsImg.setAttribute('alt', (APP && APP.lang === 'ar') ? 'ما وراء الكواليس وتجهيز الإضاءة' : 'Behind the scenes — lighting setup');
+      }
+      if (btsLink) btsLink.href = config.btsLink || 'https://www.instagram.com/p/DYrW0s8jf_a/';
+      if (btsLabel) btsLabel.textContent = t('modal_bts_label');
 
       if (type === 'local') {
         var safeSrc = normalizeLocalSrc(src);
@@ -1206,7 +1546,11 @@
       } else {
         var iframe = document.createElement('iframe');
         iframe.className = 'modal-iframe';
-        iframe.setAttribute('src', getEmbedUrl(src, type));
+        var embedSrc = getEmbedUrl(src, type);
+        if (type === 'instagram') {
+          embedSrc = embedSrc.replace(/\/?(\?.*)?$/, '/embed/').replace('/embed/embed/', '/embed/');
+        }
+        iframe.setAttribute('src', embedSrc);
         iframe.setAttribute('title', title);
         iframe.setAttribute('frameborder', '0');
         iframe.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share');
@@ -1217,9 +1561,14 @@
 
       titleEl.textContent = title;
 
-      // External link
+      // External link (restored: every project can be opened on its original platform)
       if (externalLink) {
-        var href = (type === 'local') ? normalizeLocalSrc(src) : buildExternalHref(src, type);
+        var href = config.external || '';
+        if (!href && type === 'instagram') {
+          href = src.replace(/\/embed\/?(\?.*)?$/, '/');
+        } else if (!href) {
+          href = (type === 'local') ? normalizeLocalSrc(src) : buildExternalHref(src, type);
+        }
         externalLink.href = href || '#';
         externalLink.style.display = href ? '' : 'none';
       }
@@ -1236,6 +1585,7 @@
 
     function closeModal() {
       if (!modal.classList.contains('is-open')) return;
+      cancelHold();
       try { playUiSound('close'); } catch (e) {}
 
       var video = player.querySelector('video');
@@ -1259,23 +1609,68 @@
       }
     }
 
+    var currentIndex = -1;
+
+    function openFromTrigger(trigger) {
+      if (!trigger) return;
+      var src = trigger.getAttribute('data-video-src');
+      if (!src) return;
+      currentIndex = triggers.indexOf(trigger);
+      var card = trigger.closest('.work-card');
+      var extEl = card ? card.querySelector('.work-card__ext[href]') : null;
+      openModal({
+        type: trigger.getAttribute('data-video-type') || 'local',
+        src: src,
+        title: trigger.getAttribute('data-video-title') || ((APP && APP.lang==='ar') ? 'مشغل الفيديو' : 'Video player'),
+        poster: trigger.getAttribute('data-video-poster') || '',
+        btsSrc: trigger.getAttribute('data-bts-src') || '',
+        external: extEl ? extEl.getAttribute('href') : '',
+        btsLink: 'https://www.instagram.com/p/DYrW0s8jf_a/',
+        trigger: trigger
+      });
+    }
+
+    function stepModal(delta) {
+      if (!triggers.length) return;
+      if (currentIndex < 0) currentIndex = 0;
+      else currentIndex = (currentIndex + delta + triggers.length) % triggers.length;
+      openFromTrigger(triggers[currentIndex]);
+    }
+
     triggers.forEach(function (trigger) {
       trigger.addEventListener('click', function (e) {
-        var src = trigger.getAttribute('data-video-src');
-        if (!src) return;
         e.preventDefault();
-        openModal({
-          type: trigger.getAttribute('data-video-type') || 'local',
-          src: src,
-          title: trigger.getAttribute('data-video-title') || ((APP && APP.lang==='ar') ? 'مشغل الفيديو' : 'Video player'),
-          poster: trigger.getAttribute('data-video-poster') || '',
-          trigger: trigger
-        });
+        openFromTrigger(trigger);
       });
     });
 
+    var prevBtn = document.getElementById('videoPrev');
+    var nextBtn = document.getElementById('videoNext');
+    if (prevBtn) prevBtn.addEventListener('click', function () { stepModal(-1); });
+    if (nextBtn) nextBtn.addEventListener('click', function () { stepModal(1); });
+
     closeBtn.addEventListener('click', closeModal);
     if (backdrop) backdrop.addEventListener('click', closeModal);
+
+    // Idea 5 — Hold to Reveal BTS: hold on the scene or the hint button,
+    // the finished frame crossfades smoothly into the BTS / lighting setup.
+    [btsBtn, frameEl].forEach(function (el) {
+      if (!el) return;
+      el.addEventListener('pointerdown', startHold);
+    });
+    document.addEventListener('pointerup', cancelHold);
+    document.addEventListener('pointercancel', cancelHold);
+    window.addEventListener('blur', cancelHold);
+    if (btsBtn) {
+      btsBtn.addEventListener('keydown', function (e) {
+        if (e.repeat) return;
+        if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); startHold(); }
+      });
+      btsBtn.addEventListener('keyup', function (e) {
+        if (e.key === ' ' || e.key === 'Enter') cancelHold();
+      });
+      btsBtn.addEventListener('blur', cancelHold);
+    }
 
     // ESC to close (required)
     document.addEventListener('keydown', function (e) {
@@ -1298,6 +1693,90 @@
       } else if (!e.shiftKey && document.activeElement === last) {
         e.preventDefault(); safeFocus(first);
       }
+    });
+  }
+
+  /* =========================================
+   * 7b. HOLD TO REVEAL BTS ON WORK CARDS (Idea 5)
+   * ========================================= */
+  function initCardHoldBts() {
+    var HOLD_MS = 650;
+    var cards = qsa('.work-card__media[data-bts-src]');
+
+    cards.forEach(function (media) {
+      var src = media.getAttribute('data-bts-src');
+      var btsImg = document.createElement('img');
+      btsImg.className = 'work-card__bts-img';
+      btsImg.src = src;
+      btsImg.alt = '';
+      btsImg.setAttribute('aria-hidden', 'true');
+      btsImg.loading = 'lazy';
+      media.appendChild(btsImg);
+
+      var timer = null;
+      var revealed = false;
+      var suppressClick = false;
+      var progressRaf = 0;
+
+      function setProgress(p) {
+        media.style.setProperty('--hold', String(clamp(p, 0, 1)));
+      }
+
+      function reset() {
+        if (timer) { clearTimeout(timer); timer = null; }
+        if (progressRaf) { cancelAnimationFrame(progressRaf); progressRaf = 0; }
+        media.classList.remove('is-holding-bts', 'is-bts-revealed');
+        setProgress(0);
+        revealed = false;
+        // If a long press ended without a click, don't suppress the next tap.
+        if (suppressClick) setTimeout(function () { suppressClick = false; }, 400);
+      }
+
+      function begin() {
+        suppressClick = false;
+        if (timer || revealed) return;
+        media.classList.add('is-holding-bts');
+        var start = performance.now();
+        function tick(now) {
+          var p = clamp((now - start) / HOLD_MS, 0, 1);
+          setProgress(p);
+          if (p < 1) progressRaf = requestAnimationFrame(tick);
+        }
+        progressRaf = requestAnimationFrame(tick);
+        timer = setTimeout(function () {
+          timer = null;
+          revealed = true;
+          suppressClick = true;
+          media.classList.remove('is-holding-bts');
+          media.classList.add('is-bts-revealed');
+          setProgress(1);
+          try { playUiSound('bts'); } catch (e) {}
+        }, HOLD_MS);
+      }
+
+      media.addEventListener('pointerdown', function (e) {
+        if (e.button !== undefined && e.button !== 0) return;
+        begin();
+      });
+      ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (ev) {
+        media.addEventListener(ev, reset);
+      });
+      document.addEventListener('pointerup', reset);
+      window.addEventListener('blur', reset);
+      media.addEventListener('keydown', function (e) {
+        if (e.repeat) return;
+        if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); begin(); }
+      });
+      media.addEventListener('keyup', function (e) {
+        if (e.key === ' ' || e.key === 'Enter') reset();
+      });
+      media.addEventListener('click', function (e) {
+        if (suppressClick) {
+          suppressClick = false;
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      }, true);
     });
   }
 
@@ -1469,7 +1948,7 @@
       }
 
       if (btn) btn.disabled = true;
-          if (btnText) btnText.textContent = t('form_sending');
+      if (btnText) btnText.textContent = t('form_sending');
       setFeedback('', '');
 
       var endpoint = 'https://formsubmit.co/ajax/' + ownerEmail;
@@ -1497,6 +1976,7 @@
       .then(function () {
         setFeedback(t('form_sent'), 'success');
         form.reset();
+        playUiSound('success');
       })
       .catch(function () {
         setFeedback(t('form_error'), 'error');
@@ -1712,6 +2192,7 @@
       '.about__lead',
       '.about__text',
       '.about__signature',
+      '.grade-compare',
       '.process',
       '.contact__intro',
       '.contact__form-wrap',
@@ -1811,15 +2292,14 @@
   }
 
   function initHeroImageFallback() {
-    // Subtle: if local showreel image is missing, the hero already uses Unsplash.
-    // This ensures the hero frame doesn't look broken if user swaps images later.
+    // Keep the hero frame tidy if the image path is ever changed.
     var heroImg = document.getElementById('heroFrameImage');
     if (heroImg) {
       heroImg.addEventListener('error', function () {
         heroImg.style.display = 'none';
         var media = heroImg.closest('.hero-frame__media');
         if (media) {
-          media.style.background = 'linear-gradient(135deg, #152433 0%, #183446 100%)';
+          media.style.background = 'linear-gradient(135deg, #161618 0%, #242428 100%)';
         }
       });
     }
@@ -1837,7 +2317,9 @@
       initCursor,
       initChapters,
       initWorksFilter,
+      initCompareSlider,
       initVideoModal,
+      initCardHoldBts,
       initContactForm,
       initQuickEmailForm,
       initAmbientBackground,
