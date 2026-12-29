@@ -3313,10 +3313,8 @@ html[data-motion="off"] .ambient-bg__glow { display: none; }
 .compare__media { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #101012; }
 .compare__img { width: 100%; height: 100%; object-fit: cover; display: block; transition: filter 850ms cubic-bezier(0.22, 1, 0.36, 1), transform 1100ms cubic-bezier(0.22, 1, 0.36, 1); }
 .compare__img--after { filter: saturate(0.85) contrast(1.04) brightness(0.88) sepia(0.05); }
-.compare:hover .compare__img--after { filter: saturate(1.28) contrast(1.16) brightness(1.02) sepia(0.12) hue-rotate(-8deg); transform: scale(1.02); }
 .compare__img--before { filter: grayscale(100%) contrast(0.9) brightness(0.84) saturate(0); transform: scale(1.001); }
 .compare__media::after { content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: 0; background: linear-gradient(135deg, rgba(24, 33, 38, 0.30), transparent 52%, rgba(200, 135, 92, 0.14)); mix-blend-mode: soft-light; transition: opacity 750ms ease; }
-.compare:hover .compare__media::after { opacity: 1; }
 .compare__before { position: absolute; inset: 0 auto 0 0; width: 50%; overflow: hidden; border-right: 1px solid rgba(241,240,237,0.22); }
 .compare__before .compare__img { position: absolute; inset: 0; width: auto; min-width: 100%; max-width: none; height: 100%; }
 .compare__labels { position: absolute; inset: 14px 14px auto 14px; display: flex; justify-content: space-between; pointer-events: none; z-index: 3; }
