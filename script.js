@@ -1497,7 +1497,7 @@
 
       // Behind-the-scenes / lighting setup reveal
       if (btsImg) {
-        var btsSrc = config.btsSrc || 'assets/ig/ig-bts1.webp';
+        var btsSrc = config.btsSrc || 'ig-bts1.webp';
         btsImg.setAttribute('src', btsSrc);
         btsImg.setAttribute('alt', (APP && APP.lang === 'ar') ? 'ما وراء الكواليس وتجهيز الإضاءة' : 'Behind the scenes — lighting setup');
       }
