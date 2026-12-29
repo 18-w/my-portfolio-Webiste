@@ -151,14 +151,14 @@
       proc_3_t: 'Color & finish',
       proc_3_d: 'A simple grade, clean sound, and the final export.',
       grade_eyebrow: 'Color Grading',
-      grade_hover: 'GRADED ON HOVER',
+      grade_hover: 'SIMULATED LOOKS',
       grade_title_1: 'The frame,',
       grade_title_2: 'before & after.',
-      grade_lead: 'Drag to compare a flat shot with a simple color grade.',
-      grade_before: 'LOG / RAW',
-      grade_after: 'GRADED',
+      grade_lead: 'Drag to compare two simulated color looks using the same frame.',
+      grade_before: 'DESATURATED',
+      grade_after: 'COLOR LOOK',
       grade_range: 'Compare before and after color grading',
-      grade_note: 'A little color changes the feeling.',
+      grade_note: 'CSS color simulation, not original log footage.',
       about_eyebrow: 'About',
       about_title_1: 'A film graduate',
       about_title_2: 'with a feeling for frames.',
@@ -348,14 +348,14 @@
       proc_3_t: 'ألوّن وأنهّي',
       proc_3_d: 'تلوين بسيط، صوت نظيف، والتسليم النهائي.',
       grade_eyebrow: 'تلوين الألوان',
-      grade_hover: 'التلوين عند التحويم',
+      grade_hover: 'محاكاة لونية',
       grade_title_1: 'اللقطة،',
       grade_title_2: 'قبل وبعد.',
-      grade_lead: 'اسحب للمقارنة بين لقطة خام وتلوين بسيط.',
-      grade_before: 'خام / LOG',
-      grade_after: 'مُلوَّن',
+      grade_lead: 'اسحب لمقارنة مظهرين لونيين محاكيين للإطار نفسه.',
+      grade_before: 'ألوان مخففة',
+      grade_after: 'مظهر لوني',
       grade_range: 'المقارنة بين قبل وبعد تلوين الألوان',
-      grade_note: 'تعديل بسيط باللون يغيّر الإحساس.',
+      grade_note: 'محاكاة لونية عبر CSS، وليست لقطة LOG أصلية.',
       about_eyebrow: 'من أنا',
       about_title_1: 'خريج صناعة أفلام،',
       about_title_2: 'وعين تحب اللقطة.',
@@ -1895,10 +1895,29 @@
         return;
       }
 
-      setFeedback(APP.lang==='ar' ? 'جارٍ إرسال الرسالة...' : 'Sending message...', 'success');
-
-      // Submit directly to FormSubmit (no mail app)
-      form.submit();
+      setFeedback(t('form_sending'), 'success');
+      var submitButton = form.querySelector('[type="submit"]');
+      if (submitButton) submitButton.disabled = true;
+      var payload = {};
+      new FormData(form).forEach(function (value, key) { payload[key] = value; });
+      payload._replyto = emailInput.value.trim();
+      payload._subject = 'Portfolio project inquiry';
+      fetch('https://formsubmit.co/ajax/hazemamr516@gmail.com', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify(payload)
+      }).then(function (response) {
+        if (!response.ok) throw new Error('Request failed');
+        return response.json();
+      }).then(function (result) {
+        if (String(result.success) !== 'true') throw new Error('Submission failed');
+        form.reset();
+        setFeedback(t('form_sent'), 'success');
+      }).catch(function () {
+        setFeedback(t('form_error'), 'error');
+      }).finally(function () {
+        if (submitButton) submitButton.disabled = false;
+      });
     });
   }
 
