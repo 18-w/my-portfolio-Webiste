@@ -108,7 +108,7 @@
           <button class="icon-btn" id="motionToggle" type="button" aria-pressed="true" aria-label="Toggle motion" title="Motion">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 8l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 7h7M12 12h7M12 17h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
           </button>
-          <button class="icon-btn" id="soundToggle" type="button" aria-pressed="true" aria-label="Mute sound" title="Sound">
+          <button class="icon-btn" id="soundToggle" type="button" aria-pressed="false" aria-label="Enable sound" title="Enable sound">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path d="M4 9v6h3.5L12 19V5L7.5 9H4Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
               <path id="soundWave" d="M15.5 9.2a4 4 0 0 1 0 5.6M18 6.8a7.5 7.5 0 0 1 0 10.4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
@@ -170,16 +170,16 @@
 
           <div class="hero__stats">
             <div class="stat">
-              <span class="stat__num">+6</span>
+              <span class="stat__num">05</span>
               <span class="stat__label" data-i18n="stat_projects">Projects</span>
             </div>
             <div class="stat">
-              <span class="stat__num">01</span>
-              <span class="stat__label" data-i18n="stat_years">Film graduate</span>
+              <span class="stat__num">04</span>
+              <span class="stat__label" data-i18n="stat_years">Services</span>
             </div>
             <div class="stat">
-              <span class="stat__num">100%</span>
-              <span class="stat__label" data-i18n="stat_story">Hands-on work</span>
+              <span class="stat__num">AR / EN</span>
+              <span class="stat__label" data-i18n="stat_story">Languages</span>
             </div>
           </div>
         </div>
@@ -284,6 +284,8 @@
           <button class="filter-btn" data-filter="reels" aria-pressed="false" data-i18n="filter_reels">Reels</button>
           <button class="filter-btn" data-filter="bts" aria-pressed="false" data-i18n="filter_bts">BTS</button>
         </div>
+
+        <p class="works-filter__count" role="status" aria-live="polite"><span id="worksCount">5</span> <span data-i18n="works_shown">projects shown</span></p>
 
         <div class="works-grid">
           <!-- Work 1: Featured Color Grading -->
@@ -456,39 +458,9 @@
             </div>
           </article>
 
-          <!-- Work 6 (More from Instagram) -->
-          <article class="work-card" data-category="reels">
-            <button class="work-card__media" type="button" data-cursor="view"
-              data-video-type="instagram"
-              data-video-src="https://www.instagram.com/reel/DKFr4wJpWK4/embed/"
-              data-video-title="More from @hazemamr.film"
-              data-video-poster="ig-davinci.jpg"
-              data-bts-src="ig-bts2.webp"
-              data-i18n-aria="work_6_aria" aria-label="Play more work">
-              <img src="ig-davinci.jpg" alt="More work from Hazem Amro Instagram" loading="lazy" width="1200" height="800">
-              <div class="work-card__overlay" aria-hidden="true">
-                <span class="work-card__play">
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5L19 12L8 18.5V5.5Z"/></svg>
-                </span>
-                <span class="work-card__play-label" data-i18n="play">Play</span>
-              </div>
-              <span class="work-card__bts-hint mono" aria-hidden="true" data-i18n="hold_bts_hint">Hold to reveal BTS</span>
-              <div class="work-card__meta-top">
-                <span class="work-card__tag" data-i18n="tag_reel">Reel</span>
-                <span class="work-card__duration mono">MORE</span>
-              </div>
-            </button>
-            <div class="work-card__body">
-              <div class="work-card__info">
-                <p class="work-card__index mono">06</p>
-                <div>
-                  <h3 class="work-card__title" data-i18n="work_6_title">More on Instagram</h3>
-                  <p class="work-card__sub" data-i18n="work_6_sub">Follow the journey — reels, grades &amp; film experiments</p>
-                </div>
-              </div>
-              <a class="work-card__ext" href="https://www.instagram.com/hazemamr.film/" target="_blank" rel="noopener noreferrer" aria-label="Open @hazemamr.film on Instagram">@hazemamr.film<svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 17L17 7M17 7H8M17 7V16" stroke="currentColor" stroke-width="1.6"/></svg></a>
-            </div>
-          </article>
+        </div>
+        <div class="works-follow">
+          <a class="btn btn--ghost" href="https://www.instagram.com/hazemamr.film/" target="_blank" rel="noopener noreferrer"><span data-i18n="more_instagram">More on Instagram</span> ↗</a>
         </div>
       </div>
     </section>
