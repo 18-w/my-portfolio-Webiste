@@ -26,7 +26,7 @@
     lang: 'en',
     theme: 'dark',
     motion: !prefersReducedMotion.matches,
-    sound: true,
+    sound: false,
     audioCtx: null,
     noiseBuffer: null,
     lastHoverSound: 0,
@@ -63,9 +63,11 @@
       hero_lead_2: 'and I keep building on it with every project.',
       hero_watch: 'Watch Showreel',
       hero_view_projects: 'View Projects',
+      works_shown: 'projects shown',
+      more_instagram: 'More on Instagram',
       stat_projects: 'Projects',
-      stat_years: 'Film graduate',
-      stat_story: 'Hands-on work',
+      stat_years: 'Services',
+      stat_story: 'Languages',
       hero_play_reel: 'Play Showreel',
       now_playing: 'NOW PLAYING',
       scroll: 'SCROLL',
@@ -260,9 +262,11 @@
       hero_lead_2: 'وكل مشروع ببني عليه أكثر وأطوّر شغلي.',
       hero_watch: 'شاهد الشوريل',
       hero_view_projects: 'شاهد الأعمال',
+      works_shown: 'مشاريع معروضة',
+      more_instagram: 'المزيد على إنستغرام',
       stat_projects: 'مشاريع',
-      stat_years: 'خريج أفلام',
-      stat_story: 'شغل عملي',
+      stat_years: 'خدمات',
+      stat_story: 'لغات',
       hero_play_reel: 'تشغيل الشوريل',
       now_playing: 'يُعرض الآن',
       scroll: 'مرّر',
@@ -703,7 +707,7 @@
     var defaultLang = browserLang.indexOf('ar') === 0 ? 'ar' : 'en';
     applyTheme(savedTheme || 'dark');
     applyMotion(savedMotion ? savedMotion === 'on' : !prefersReducedMotion.matches);
-    APP.sound = savedSound !== 'off';
+    APP.sound = savedSound === 'on';
     refreshToggleLabels();
     applyLanguage(savedLang || defaultLang);
 
@@ -914,7 +918,7 @@
       nav.classList.add('is-open');
       toggle.classList.add('is-open');
       toggle.setAttribute('aria-expanded', 'true');
-        toggle.setAttribute('aria-label', t('menu_open'));
+        toggle.setAttribute('aria-label', t('menu_close'));
       document.body.classList.add('nav-open');
     }
 
@@ -923,7 +927,7 @@
       nav.classList.remove('is-open');
       toggle.classList.remove('is-open');
       toggle.setAttribute('aria-expanded', 'false');
-      toggle.setAttribute('aria-label', 'فتح القائمة');
+      toggle.setAttribute('aria-label', t('menu_open'));
       document.body.classList.remove('nav-open');
     }
 
@@ -1253,12 +1257,18 @@
     if (!buttons.length || !cards.length) return;
 
     function applyFilter(filter) {
+      var grid = qs('.works-grid');
+      var count = document.getElementById('worksCount');
+      var visible = 0;
+      if (grid) grid.classList.toggle('is-filtered', filter !== 'all');
       cards.forEach(function (card) {
         var category = card.getAttribute('data-category');
         var match = filter === 'all' || category === filter;
+        if (match) visible++;
         card.classList.toggle('is-hidden', !match);
         card.setAttribute('aria-hidden', match ? 'false' : 'true');
       });
+      if (count) count.textContent = String(visible);
     }
 
     buttons.forEach(function (btn) {
@@ -1277,13 +1287,9 @@
         if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
         e.preventDefault();
         var currentIndex = buttons.indexOf(btn);
-        var nextIndex;
-        if (e.key === 'ArrowRight') {
-          // In RTL, ArrowRight moves visually right but logically previous in the list
-          nextIndex = currentIndex - 1;
-        } else {
-          nextIndex = currentIndex + 1;
-        }
+        var rtl = document.documentElement.dir === 'rtl';
+        var step = e.key === 'ArrowRight' ? (rtl ? -1 : 1) : (rtl ? 1 : -1);
+        var nextIndex = currentIndex + step;
         if (nextIndex < 0) nextIndex = buttons.length - 1;
         if (nextIndex >= buttons.length) nextIndex = 0;
         buttons[nextIndex].focus();
